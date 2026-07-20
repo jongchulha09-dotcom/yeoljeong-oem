@@ -1,0 +1,2080 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F8F7F4">
+<title>OEM 공장 대시보드 · (주)열정코리아</title>
+<meta name="description" content="본사와 협력공장이 함께 위생·품질을 점검하고 개선해 나가는 협업 시스템입니다.">
+
+<!-- 카카오톡·메신저 링크 미리보기 (Open Graph)
+     ⚠ og:url / og:image 는 실제 배포 주소로 바꿔야 카톡에서 썸네일이 뜹니다.
+        카톡은 상대경로를 읽지 못하므로 반드시 전체 주소(https://...)로 적어주세요. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="(주)열정코리아">
+<meta property="og:title" content="OEM 공장 대시보드">
+<meta property="og:description" content="본사와 협력공장이 함께 위생·품질을 점검하고 개선해 나가는 협업 시스템입니다.">
+<meta property="og:url" content="https://yeoljeong-oem.pages.dev/">
+<meta property="og:image" content="https://yeoljeong-oem.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="OEM 공장 대시보드">
+<meta name="twitter:description" content="본사와 협력공장이 함께 위생·품질을 점검하고 개선해 나가는 협업 시스템입니다.">
+<meta name="twitter:image" content="https://yeoljeong-oem.pages.dev/og.png">
+
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="OEM 공장">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+  :root{
+    color-scheme:light;   /* 네이티브 드롭다운·날짜 선택기를 밝은 테마로 */
+    --bg:#F8F7F4;          /* Off White */
+    --card:#FFFFFF;
+    --card-2:#EFEEE9;      /* 오프화이트 계열 톤다운 — 중성 회색은 이 바탕에서 탁해 보인다 */
+    --ink:#12121A;
+    --ink-2:#5E5E68;
+    --ink-3:#9A9A9F;
+    --line:#E5E3DD;
+    --line-2:#D4D2CB;
+    --brand:#0047FF;       /* Electric Cobalt — 텍스트·아이콘용 */
+    --brand-2:#0038CC;     /* hover */
+    --brand-bg:#E8EDFF;    /* 코발트 워시 */
+    --fill:#0047FF;        /* 채움용 — 흰 글자와 6.2:1, 두 테마 공통 */
+    --fill-2:#0038CC;
+    --fill-ink:#FFFFFF;
+    --ok:#0F7A46;
+    --ok-bg:#E6F3EC;
+    --bad:#D42B1E;
+    --bad-bg:#FCEAE8;
+    --shadow:0 1px 2px rgba(18,18,26,.04), 0 8px 24px -12px rgba(18,18,26,.10);
+    --shadow-2:0 2px 6px rgba(18,18,26,.06), 0 18px 40px -18px rgba(18,18,26,.20);
+    --shadow-brand:0 6px 20px -6px rgba(0,71,255,.35);
+    --r:20px;
+    --r-sm:13px;
+  }
+  /* 다크모드를 따라가지 않습니다. 기기 설정과 무관하게 오프화이트 바탕으로 고정합니다. */
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"SF Pro Text","Malgun Gothic",sans-serif;
+    font-size:17px;line-height:1.5;letter-spacing:-.014em;
+    font-variant-numeric:tabular-nums;
+    -webkit-font-smoothing:antialiased;
+    -webkit-text-size-adjust:100%;
+  }
+  .app{max-width:680px;margin:0 auto;padding:0 20px 140px}
+
+  /* ---------- 상단 바 ---------- */
+  .nav{
+    position:sticky;top:0;z-index:30;margin:0 -20px;padding:10px 20px 0;
+    background:color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  }
+  .nav-in{display:flex;align-items:center;gap:12px;min-height:44px}
+  .nav .back{
+    border:0;background:none;color:var(--brand);font:inherit;font-size:17px;font-weight:600;
+    cursor:pointer;padding:6px 2px;margin-left:-2px;display:flex;align-items:center;gap:3px
+  }
+  .nav .back:active{opacity:.5}
+  .nav .ttl{font-size:17px;font-weight:700;letter-spacing:-.02em}
+  .nav .cnt{margin-left:auto;font-size:15px;font-weight:600;color:var(--ink-3);font-feature-settings:"tnum"}
+  .prog{height:2px;background:var(--line);margin:9px -20px 0;overflow:hidden}
+  .prog i{display:block;height:100%;width:0;background:var(--fill);transition:width .4s cubic-bezier(.4,0,.2,1)}
+
+  /* ---------- 홈 ---------- */
+  .hero{padding:40px 4px 28px}
+  .hero .eyebrow{font-size:22px;font-weight:800;color:var(--brand);letter-spacing:-.028em}
+  .hero h1{
+    margin:10px 0 0;line-height:1.24;font-weight:600;letter-spacing:-.034em;color:var(--ink);
+    white-space:nowrap;                       /* 한 줄 고정 */
+    font-size:clamp(24px, 7.6vw, 34px)        /* 좁은 화면에서는 자동으로 줄어든다 */
+  }
+  .hero h1 b{font-weight:800}
+  .hero p{margin:14px 0 0;font-size:17px;color:var(--ink-2);letter-spacing:-.012em;line-height:1.5}
+
+  .cards{display:flex;flex-direction:column;gap:12px}
+  .big{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+    background:var(--card);border:0;border-radius:var(--r);padding:22px 20px;cursor:pointer;
+    box-shadow:var(--shadow);font:inherit;color:inherit;
+    transition:transform .18s cubic-bezier(.4,0,.2,1), box-shadow .18s
+  }
+  .big:hover{box-shadow:var(--shadow-2);transform:translateY(-2px)}
+  .big:active{transform:scale(.985)}
+  .big:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+  .big .tx{flex:1;min-width:0}
+  .big .k{font-size:13px;font-weight:700;color:var(--brand);letter-spacing:-.01em}
+  .big h2{margin:4px 0 0;font-size:19px;font-weight:700;letter-spacing:-.026em}
+  .big .s{margin:5px 0 0;font-size:15px;color:var(--ink-2);line-height:1.45}
+  .big .ic{
+    flex:0 0 52px;height:52px;border-radius:16px;display:grid;place-items:center;
+    background:var(--brand-bg);color:var(--brand)
+  }
+
+  /* HACCP 인증 마크 */
+  .haccp{
+    display:inline-flex;align-items:center;gap:5px;vertical-align:middle;
+    background:var(--brand-bg);color:var(--brand);
+    font-size:13px;font-weight:800;letter-spacing:-.01em;
+    padding:5px 11px 5px 9px;border-radius:99px
+  }
+  .haccp.oem{background:var(--bad-bg);color:var(--bad)}
+  .haccp svg{flex:0 0 auto}
+  #mn-items{display:flex;align-items:center;gap:10px}
+  #mn-items .cnt{font-size:15px;color:var(--ink-2)}
+  .row .in b{font-weight:700;display:inline-flex;align-items:center;gap:9px}
+
+  /* ---------- 미리보기 (문서) ---------- */
+  .paper{
+    background:#fff;border-radius:var(--r);box-shadow:var(--shadow-2);
+    padding:26px 24px;color:#12121A
+  }
+  .paper.pdf{box-shadow:none;border-radius:0;padding:0}
+  .paper .ph1{text-align:center;border-top:3px solid var(--fill);border-bottom:1px solid var(--line-2);padding:14px 0 13px;margin-bottom:18px}
+  .paper .ph1 .t{font-size:19px;font-weight:800;letter-spacing:-.026em}
+  .paper .ph1 .m{font-size:13px;color:var(--ink-2);margin-top:5px}
+
+  .paper h4{
+    margin:22px 0 9px;font-size:13px;font-weight:800;color:var(--fill);
+    letter-spacing:.02em;padding-bottom:5px;border-bottom:1.5px solid var(--line)
+  }
+  .paper h4:first-of-type{margin-top:0}
+
+  .paper .kv{display:grid;grid-template-columns:88px 1fr;gap:4px 12px;font-size:15px}
+  .paper .kv dt{color:var(--ink-2);font-weight:600}
+  .paper .kv dd{margin:0;font-weight:600}
+
+  .paper .li{
+    display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px
+  }
+  .paper .li:last-child{border-bottom:0}
+  .paper .li .no{flex:0 0 20px;color:var(--ink-3);font-size:13px;font-weight:700;padding-top:2px}
+  .paper .li .tx{flex:1;min-width:0;line-height:1.45}
+  .paper .li .st{
+    flex:0 0 auto;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;
+    background:var(--card-2);color:var(--ink-2)
+  }
+  .paper .li .st.y{background:var(--ok-bg);color:var(--ok)}
+  .paper .li .st.n{background:var(--bad-bg);color:var(--bad)}
+
+  .paper .sub2{margin-top:7px;padding:11px 13px;background:var(--card-2);border-radius:var(--r-sm);font-size:14px;line-height:1.55}
+  .paper .sub2 b{color:var(--ink-2);font-weight:700}
+  .paper .sub2 .l{color:var(--ink-2);font-weight:700;margin-right:6px}
+  .paper .none2{font-size:15px;color:var(--ink-3);padding:8px 0}
+  .paper .pv-ph{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+  .paper .pv-ph img{width:72px;height:72px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}
+  .paper .sc2{
+    display:flex;align-items:baseline;gap:10px;padding:14px 0
+  }
+  .paper .sc2 .n{font-size:34px;font-weight:800;letter-spacing:-.03em}
+  .paper .sc2 .g{font-size:14px;font-weight:800;padding:4px 12px;border-radius:99px;background:var(--card-2);color:var(--ink-2)}
+  .paper .sc2 .g.good{background:var(--ok-bg);color:var(--ok)}
+  .paper .sc2 .g.warn{background:var(--bad-bg);color:var(--bad)}
+
+  /* 차트 */
+  .chart{
+    display:flex;align-items:flex-end;gap:5px;height:170px;
+    background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 12px 12px
+  }
+  .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;min-width:0}
+  .chart .col .v{font-size:11px;font-weight:700;color:var(--ink-2)}
+  .chart .col .bar{
+    width:100%;max-width:22px;background:var(--fill);border-radius:5px 5px 0 0;
+    transition:height .4s cubic-bezier(.4,0,.2,1)
+  }
+  .chart .col .m{font-size:11px;color:var(--ink-3);font-weight:600}
+  .chart .col.pre .bar{background:var(--line-2)}
+  .chart .col.pre .v{color:var(--ink-3)}
+
+  /* 가로 막대 */
+  .bars{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px}
+  .bars .b{display:grid;grid-template-columns:1fr 96px 28px;align-items:center;gap:10px;padding:7px 0}
+  .bars .b .k{font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bars .b .t{height:8px;background:var(--card-2);border-radius:99px;overflow:hidden}
+  .bars .b .t i{display:block;height:100%;background:var(--fill);border-radius:99px;transition:width .4s}
+  .bars .b .v{font-size:15px;font-weight:700;text-align:right}
+
+  .stat{margin-top:14px;background:var(--card);border-radius:var(--r);padding:4px 20px;box-shadow:var(--shadow)}
+  .stat .r{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .stat .r:last-child{border-bottom:0}
+  .stat .r span{color:var(--ink-2)}
+  .stat .r b{font-weight:700;letter-spacing:-.014em;color:var(--ink)}
+  .stat .r b.on{color:var(--brand)}
+  .stat .r .lnk{
+    border:0;background:none;color:var(--bad);font:inherit;font-size:15px;font-weight:700;
+    cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px
+  }
+  .stat .r .lnk:hover{opacity:.7}
+
+  /* ---------- 섹션 ---------- */
+  .sec{margin-top:36px}
+  .sec > h3{
+    margin:0 0 4px;font-size:22px;font-weight:800;letter-spacing:-.026em;padding:0 4px
+  }
+  .sec > .sub{margin:0 0 14px;font-size:15px;color:var(--ink-2);padding:0 4px;line-height:1.45}
+
+  /* ---------- 입력 ---------- */
+  .grp{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+  .row{display:flex;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .row > label{flex:0 0 96px;font-size:15px;font-weight:600;color:var(--ink-2)}
+  .row .in{flex:1;min-width:0}
+  input,select,textarea{
+    width:100%;font:inherit;font-size:17px;color:var(--ink);background:transparent;
+    border:0;padding:4px 0;letter-spacing:-.012em
+  }
+  input::placeholder,textarea::placeholder{color:var(--ink-3)}
+  select{
+    appearance:none;-webkit-appearance:none;cursor:pointer;
+    background:transparent no-repeat right center;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23A1A1A6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+    padding-right:20px
+  }
+  /* 네이티브 옵션 목록은 CSS 변수를 못 받는 브라우저가 있어 실제 색을 직접 지정 */
+  select option{background:#FFFFFF;color:#12121A}
+  input:focus,select:focus,textarea:focus{outline:none}
+  .row:focus-within{background:var(--card-2)}
+  textarea{resize:none;min-height:26px;line-height:1.5;overflow:hidden}
+
+  /* 설문 문항 */
+  .ask{margin-bottom:16px}
+  .ask:last-child{margin-bottom:0}
+  .ask > label{
+    display:block;font-size:17px;font-weight:600;color:var(--ink);
+    margin-bottom:7px;letter-spacing:-.014em;line-height:1.4
+  }
+  .ask > label em{
+    font-style:normal;font-size:11px;font-weight:700;color:var(--brand);
+    background:var(--brand-bg);padding:2px 6px;border-radius:5px;margin-left:5px;vertical-align:1px
+  }
+  .ask textarea,.ask input{
+    width:100%;background:var(--card-2);border:0;border-radius:var(--r-sm);
+    padding:11px 13px;font-size:17px
+  }
+  .ask textarea{min-height:46px;resize:vertical;line-height:1.5}
+  .ask.sm > label{font-size:15px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+  .ask .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .item .no{font-size:13px;font-weight:700;color:var(--ink-3);margin-bottom:12px;letter-spacing:.02em}
+
+  .field{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px}
+  .field > label{display:block;font-size:13px;font-weight:700;color:var(--ink-2);margin-bottom:6px;letter-spacing:-.005em}
+  .field textarea{font-size:17px;min-height:52px}
+  .field .hint{margin-top:8px;font-size:13px;color:var(--ink-3);line-height:1.45}
+
+  /* ---------- 질문 카드 ---------- */
+  .q{
+    background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);
+    padding:18px;margin-bottom:12px;transition:box-shadow .2s
+  }
+  .q.flag{box-shadow:0 0 0 2px var(--bad) inset, var(--shadow)}
+  .q .n{font-size:13px;font-weight:700;color:var(--ink-3);letter-spacing:.02em}
+  .q .t{margin-top:3px;font-size:17px;font-weight:600;line-height:1.42;letter-spacing:-.016em;text-wrap:pretty}
+
+  /* iOS 세그먼트 */
+  .seg{
+    display:flex;margin-top:14px;background:var(--card-2);border-radius:11px;padding:2px;gap:2px
+  }
+  .seg button{
+    flex:1;border:0;border-radius:9px;background:transparent;cursor:pointer;
+    font:inherit;font-size:15px;font-weight:600;color:var(--ink-2);padding:9px 4px;
+    transition:background .18s, color .18s, box-shadow .18s;letter-spacing:-.01em
+  }
+  .seg button:active{transform:scale(.97)}
+  .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:700}
+  .seg button[aria-pressed="true"][data-v="y"]{color:var(--ok)}
+  .seg button[aria-pressed="true"][data-v="n"]{color:var(--bad)}
+  .seg button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+  .more{margin-top:16px;padding-top:15px;border-top:1px solid var(--line)}
+  .more .lb{font-size:13px;font-weight:700;color:var(--bad);margin-bottom:9px;letter-spacing:-.005em}
+  .more textarea,.more input{
+    width:100%;background:var(--card-2);border:0;border-radius:var(--r-sm);
+    padding:11px 13px;font-size:17px;margin-bottom:8px
+  }
+  .more textarea{min-height:56px;resize:vertical}
+  .more .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .more .two input{margin-bottom:0}
+
+  /* ---------- 유형 타일 ---------- */
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .tile{
+    border:0;background:var(--card);border-radius:var(--r-sm);padding:15px 8px;cursor:pointer;
+    font:inherit;text-align:center;box-shadow:var(--shadow);
+    transition:transform .16s, box-shadow .16s, background .16s
+  }
+  .tile b{display:block;font-size:15px;font-weight:700;letter-spacing:-.018em}
+  .tile span{display:block;font-size:11px;color:var(--ink-3);margin-top:3px;line-height:1.35}
+  .tile:active{transform:scale(.96)}
+  .tile[aria-pressed="true"]{background:var(--fill);box-shadow:var(--shadow-brand)}
+  .tile[aria-pressed="true"] b{color:var(--fill-ink)}
+  .tile[aria-pressed="true"] span{color:rgba(255,255,255,.75)}
+  .tile:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+  /* ---------- 사진 ---------- */
+  .ph{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+  .th{position:relative;line-height:0;border-radius:var(--r-sm);overflow:hidden;box-shadow:var(--shadow)}
+  .th img{width:82px;height:82px;object-fit:cover;display:block;cursor:zoom-in}
+  .th .x{
+    position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;
+    background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:22px;text-align:center;
+    cursor:pointer;padding:0;font-family:inherit;backdrop-filter:blur(4px)
+  }
+  .addph{
+    width:82px;height:82px;border-radius:var(--r-sm);border:1.5px dashed var(--line-2);
+    background:transparent;color:var(--ink-3);font:inherit;font-size:12px;font-weight:600;
+    cursor:pointer;display:grid;place-items:center;line-height:1.4;padding:0
+  }
+  .addph:hover{border-color:var(--brand);color:var(--brand)}
+  .addph:active{transform:scale(.95)}
+
+  /* ---------- 행 카드 ---------- */
+  .item{
+    background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);
+    padding:16px 18px;margin-bottom:10px;position:relative
+  }
+  .item.flag{box-shadow:0 0 0 2px var(--bad) inset, var(--shadow)}
+  .item .del{
+    position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;border:0;
+    background:var(--card-2);color:var(--ink-3);font-size:15px;line-height:26px;text-align:center;cursor:pointer;padding:0
+  }
+  .item .del:hover{background:var(--bad-bg);color:var(--bad)}
+  .item input,.item textarea{
+    width:100%;background:var(--card-2);border:0;border-radius:var(--r-sm);
+    padding:11px 13px;font-size:17px;margin-bottom:8px
+  }
+  .item textarea{min-height:52px;resize:vertical}
+  .item .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .item .two input{margin-bottom:0}
+  .add{
+    width:100%;border:1.5px dashed var(--line-2);background:transparent;color:var(--brand);
+    font:inherit;font-size:17px;font-weight:700;padding:15px;cursor:pointer;border-radius:var(--r)
+  }
+  .add:hover{background:var(--card);border-style:solid;border-color:var(--brand)}
+  .add:active{transform:scale(.99)}
+  .empty{
+    text-align:center;color:var(--ink-3);font-size:15px;padding:20px;
+    background:var(--card);border-radius:var(--r);margin-bottom:10px;box-shadow:var(--shadow)
+  }
+
+  /* ---------- 결과 ---------- */
+  .score{
+    background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);
+    padding:30px 20px;text-align:center
+  }
+  .score .v{font-size:48px;font-weight:800;letter-spacing:-.04em;line-height:1;font-feature-settings:"tnum"}
+  .score .v small{font-size:19px;font-weight:600;color:var(--ink-3);letter-spacing:-.02em}
+  .score .g{
+    display:inline-block;margin-top:14px;padding:6px 16px;border-radius:99px;
+    font-size:15px;font-weight:700;background:var(--card-2);color:var(--ink-2)
+  }
+  .score.good .v{color:var(--ok)} .score.good .g{background:var(--ok-bg);color:var(--ok)}
+  .score.warn .v{color:var(--bad)} .score.warn .g{background:var(--bad-bg);color:var(--bad)}
+  .score .d{margin-top:12px;font-size:15px;color:var(--ink-2);line-height:1.5}
+
+  /* ---------- 하단 ---------- */
+  .dock{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    padding:12px 20px calc(14px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top, var(--bg) 62%, transparent);
+    pointer-events:none
+  }
+  .dock-in{max-width:680px;margin:0 auto;display:flex;gap:10px;pointer-events:auto}
+  .btn{
+    flex:1;border:0;border-radius:15px;background:var(--fill);color:var(--fill-ink);
+    font:inherit;font-size:17px;font-weight:700;padding:16px;cursor:pointer;letter-spacing:-.016em;
+    box-shadow:var(--shadow-brand);transition:transform .16s, opacity .16s, background .16s
+  }
+  .btn:hover{background:var(--fill-2)}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.5;cursor:progress}
+  .btn.gh{flex:0 0 auto;background:var(--card);color:var(--brand);box-shadow:var(--shadow)}
+  .btn.gh:hover{background:var(--card-2)}
+  .btn:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+
+  .toast{
+    position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(12px);
+    z-index:50;max-width:calc(100% - 40px);
+    background:rgba(28,28,30,.94);color:#fff;backdrop-filter:blur(20px);
+    padding:13px 20px;border-radius:14px;font-size:15px;font-weight:600;line-height:1.4;
+    box-shadow:0 12px 40px -8px rgba(0,0,0,.4);
+    opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;text-align:center
+  }
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.err{background:rgba(192,54,44,.96)}
+
+  .lbx{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+  .lbx.on{display:flex}
+  .lbx img{max-width:100%;max-height:100%;border-radius:var(--r-sm)}
+  .lbx .cl{
+    position:absolute;top:calc(16px + env(safe-area-inset-top));right:18px;
+    border:0;background:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(10px);
+    font:inherit;font-weight:700;padding:9px 16px;border-radius:99px;cursor:pointer
+  }
+
+  .hide{display:none!important}
+  .prthead{display:none}
+
+  /* ---------- 배지 · 대기건 · 조회 목록 ---------- */
+  .badge{
+    display:inline-flex;align-items:center;background:var(--bad);color:#fff;
+    font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;margin-left:7px;vertical-align:2px
+  }
+  .sectitle{font-size:13px;font-weight:800;color:var(--bad);margin:2px 4px 9px;letter-spacing:-.01em}
+  #pending{margin:0 0 8px}
+  .pitem{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    background:var(--card);border:0;border-radius:var(--r-sm);box-shadow:var(--shadow);
+    padding:14px 16px;margin-bottom:8px;cursor:pointer;font:inherit;color:inherit;
+    transition:transform .16s, box-shadow .16s
+  }
+  .pitem:hover{box-shadow:var(--shadow-2)}
+  .pitem:active{transform:scale(.99)}
+  .pitem .dot{flex:0 0 8px;height:8px;border-radius:50%;background:var(--bad)}
+  .pitem .pt{flex:1;min-width:0}
+  .pitem .pt b{font-size:16px;font-weight:700;letter-spacing:-.014em}
+  .pitem .pt span{display:block;font-size:13px;color:var(--ink-2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pitem .go{flex:0 0 auto;color:var(--brand);font-weight:700;font-size:14px}
+
+  /* ---------- 본사 접수 내용 (읽기전용) ---------- */
+  .rohdr{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--brand);margin:0 0 9px}
+  .robox{background:var(--brand-bg);border-radius:var(--r-sm);padding:15px 16px}
+  .robox .rok{display:grid;grid-template-columns:76px 1fr;gap:5px 12px;font-size:15px;margin:0}
+  .robox .rok dt{color:var(--ink-2);font-weight:600}
+  .robox .rok dd{margin:0;font-weight:700}
+  .robox .rod{margin-top:11px;font-size:15px;line-height:1.5;white-space:pre-wrap;font-weight:500}
+  .robox .roph{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+  .robox .roph img{width:72px;height:72px;object-fit:cover;border-radius:9px;border:1px solid var(--line-2);cursor:zoom-in}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  @media (max-width:400px){
+    .tiles{grid-template-columns:repeat(2,1fr)}
+    .hero .eyebrow{font-size:20px}
+  }
+
+  /* ==================== 인쇄 / PDF : 공식 문서 형식 ==================== */
+</style>
+
+<style id="pcss" media="print">
+  @page{size:A4;margin:14mm 13mm}
+  :root{
+    --bg:#fff;--card:#fff;--card-2:#fff;--ink:#000;--ink-2:#333;--ink-3:#555;
+    --line:#BBB;--line-2:#999;--brand:#000;--ok:#000;--bad:#000;--shadow:none;--shadow-2:none;
+    --ok-bg:#fff;--bad-bg:#fff;--r:0;--r-sm:0
+  }
+  body{background:#fff;color:#000;font-size:10pt;line-height:1.45}
+  .app{max-width:none;padding:0}
+  .nav,.dock,.toast,.lbx,.addph,.th .x,.item .del,.add,.hero,.stat,.sub,.hint{display:none!important}
+  .seg button:not([aria-pressed="true"]),.tile:not([aria-pressed="true"]){display:none!important}
+
+  .prthead{display:block!important;text-align:center;border-top:2.5pt solid #000;border-bottom:.5pt solid #000;padding:9pt 0;margin-bottom:11pt}
+  .prthead .t{font-size:15pt;font-weight:800;letter-spacing:-.02em}
+  .prthead .m{font-size:9pt;margin-top:3pt;color:#333}
+
+  .sec{margin-top:11pt;page-break-inside:auto}
+  .sec > h3{font-size:11.5pt;font-weight:800;border-bottom:1.2pt solid #000;padding:0 0 3pt;margin-bottom:7pt}
+
+  .grp,.field,.q,.item,.score,.empty{
+    background:#fff!important;border:.5pt solid #999;box-shadow:none!important;
+    border-radius:0!important;margin-bottom:5pt;padding:7pt 9pt;page-break-inside:avoid
+  }
+  .grp{padding:0}
+  .row{padding:5pt 9pt;border-bottom:.5pt solid #CCC;gap:8pt}
+  .row > label{flex:0 0 70pt;font-size:9pt;font-weight:700;color:#000}
+  input,select,textarea{font-size:10pt;color:#000!important;padding:0;background:transparent!important}
+
+  .q .n{font-size:8pt;color:#666}
+  .q .t{font-size:10pt;font-weight:700}
+  .q.flag{border:1pt solid #000}
+  .seg{background:transparent;padding:0;margin-top:4pt;gap:0;display:block}
+  .seg button[aria-pressed="true"]{
+    background:#fff!important;color:#000!important;border:1pt solid #000!important;
+    border-radius:0;padding:1.5pt 10pt;font-weight:800;font-size:9pt;box-shadow:none!important;flex:0 0 auto;display:inline-block
+  }
+  .ask{margin-bottom:6pt}
+  .ask > label{font-size:9pt;font-weight:700;color:#000;margin-bottom:2pt}
+  .ask > label em{background:#fff!important;color:#000!important;border:.5pt solid #666;font-size:7pt;padding:0 3pt}
+  .ask textarea,.ask input{
+    background:#fff!important;border:0;border-bottom:.5pt solid #BBB;border-radius:0;
+    padding:2pt 0;font-size:9.5pt;min-height:0
+  }
+  .item .no{font-size:8.5pt;color:#000;font-weight:800;margin-bottom:4pt}
+  .more{border-top:.5pt solid #999;margin-top:6pt;padding-top:5pt}
+  .more .lb{color:#000;font-size:8.5pt}
+  .more textarea,.more input,.item input,.item textarea{
+    background:#fff!important;border:.5pt solid #CCC;border-radius:0;padding:3pt 5pt;font-size:9.5pt;margin-bottom:4pt
+  }
+  .tiles{display:flex;gap:6pt}
+  .tile[aria-pressed="true"]{
+    background:#fff!important;border:1pt solid #000;border-radius:0;box-shadow:none!important;padding:4pt 10pt
+  }
+  .tile[aria-pressed="true"] b{color:#000!important;font-size:10pt}
+  .tile[aria-pressed="true"] span{color:#444!important;font-size:8pt}
+  .th img{width:118pt;height:88pt;border-radius:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .th{box-shadow:none!important;border:.5pt solid #999}
+  .score{text-align:left;padding:8pt 9pt}
+  .score .v{font-size:22pt;color:#000!important}
+  .score .g{background:#fff!important;color:#000!important;border:1pt solid #000;border-radius:0;padding:2pt 9pt;margin-left:8pt;font-size:9pt}
+  .score .d{font-size:9pt;color:#333}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <div class="nav" id="nav">
+    <div class="nav-in">
+      <button class="back hide" id="back" type="button">‹ 처음으로</button>
+      <span class="ttl" id="navTtl"></span>
+      <span class="cnt" id="navCnt"></span>
+    </div>
+    <div class="prog" id="prog"><i></i></div>
+  </div>
+
+  <div class="prthead" id="prthead">
+    <div class="t" id="prtT"></div>
+    <div class="m" id="prtM"></div>
+  </div>
+
+  <!-- ================= 1단계 · 로그인 ================= -->
+  <div id="v-login">
+    <div class="hero">
+      <div class="eyebrow">(주)열정코리아</div>
+      <h1>OEM 공장 <b>대시보드</b></h1>
+      <p>협력공장 <b id="facN">13</b>개소 · 위생 점검 및 이슈 관리</p>
+    </div>
+
+    <div class="field">
+      <div class="ask">
+        <label for="lg-fac">공장</label>
+        <select id="lg-fac"></select>
+      </div>
+      <div class="ask">
+        <label for="lg-pw">비밀번호</label>
+        <input type="password" id="lg-pw" placeholder="본사에서 전달받은 비밀번호" autocomplete="current-password">
+      </div>
+      <div class="hint" id="lg-meta"></div>
+    </div>
+  </div>
+
+  <!-- ================= 2단계 · 메뉴 ================= -->
+  <div id="v-menu" class="hide">
+    <div class="hero">
+      <div class="eyebrow" id="mn-fac"></div>
+      <h1 id="mn-full"></h1>
+      <p id="mn-items"></p>
+    </div>
+
+    <div id="pending"></div>
+
+    <div class="cards">
+      <button class="big" type="button" data-go="hyg">
+        <span class="tx">
+          <span class="k">매월 1회</span>
+          <h2>월간 위생 리포트</h2>
+          <span class="s">위생 점검 10개 항목 · 약 3분 소요</span>
+        </span>
+        <span class="ic">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true">
+            <rect x="4" y="3" width="16" height="18" rx="3" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M8.5 9.5h7M8.5 13.5h7M8.5 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+      </button>
+
+      <button class="big" type="button" data-go="clm">
+        <span class="tx">
+          <span class="k" id="clm-k">이슈 발생 시</span>
+          <h2>이슈 처리결과 보고서</h2>
+          <span class="s">클레임 조사 및 조치 내역 보고</span>
+        </span>
+        <span class="ic">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true">
+            <path d="M12 3.5l8.5 15h-17l8.5-15z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M12 9.5v4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <circle cx="12" cy="16.6" r="1.05" fill="currentColor"/>
+          </svg>
+        </span>
+      </button>
+
+      <button class="big" type="button" data-go="hist">
+        <span class="tx">
+          <span class="k">조회 · 재출력</span>
+          <h2>보고서 이력</h2>
+          <span class="s">기간·유형별 조회 · 언제든 PDF 출력</span>
+        </span>
+        <span class="ic">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true">
+            <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M3.5 9h17" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M8 3v3M16 3v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M7.5 13h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+      </button>
+
+      <button class="big" type="button" data-go="stat">
+        <span class="tx">
+          <span class="k">조회</span>
+          <h2>품목별 이슈 현황</h2>
+          <span class="s">월별 발생 추이 · 품목별 집계</span>
+        </span>
+        <span class="ic">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true">
+            <path d="M4 20V4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M4 20h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <rect x="7.5" y="12" width="3" height="5" rx="1" fill="currentColor"/>
+            <rect x="12.5" y="8.5" width="3" height="8.5" rx="1" fill="currentColor"/>
+            <rect x="17.5" y="14" width="3" height="3" rx="1" fill="currentColor"/>
+          </svg>
+        </span>
+      </button>
+    </div>
+
+    <div class="stat" id="stat"></div>
+  </div>
+
+  <!-- ================= 미리보기 ================= -->
+  <div id="v-prev" class="hide">
+    <p class="sub" style="margin:18px 4px 12px">제출될 문서입니다. 내용을 확인한 뒤 제출해 주세요.</p>
+    <div class="paper" id="pv"></div>
+  </div>
+
+  <!-- ================= 품목별 이슈 현황 ================= -->
+  <div id="v-stat" class="hide">
+    <div class="sec" style="margin-top:22px">
+      <h3>월별 이슈 발생</h3>
+      <p class="sub">2026년 · 대시보드 시행 이전(1~6월)은 집계 대상이 아닙니다.</p>
+      <div class="chart" id="st-chart"></div>
+    </div>
+    <div class="sec">
+      <h3>품목별 집계</h3>
+      <p class="sub">공급 품목별 누적 이슈 건수입니다.</p>
+      <div id="st-items"></div>
+    </div>
+    <div class="sec">
+      <h3>유형별 집계</h3>
+      <div id="st-kinds"></div>
+    </div>
+  </div>
+
+  <!-- ================= 월간 위생 리포트 ================= -->
+  <div id="v-hyg" class="hide">
+    <div class="sec" style="margin-top:22px">
+      <div class="grp">
+        <div class="row"><label>공장</label><span class="in"><b id="h-facname"></b></span></div>
+        <div class="row"><label for="h-ym">점검월</label><span class="in"><input type="month" id="h-ym"></span></div>
+        <div class="row"><label for="h-writer">작성자</label><span class="in"><input type="text" id="h-writer" placeholder="성명" autocomplete="off"></span></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>위생 점검</h3>
+      <p class="sub">각 항목의 상태를 선택해 주세요. <b>개선필요</b>로 표시한 항목만 개선 계획과 사진을 함께 작성하시면 됩니다.</p>
+      <div id="h-qs"></div>
+    </div>
+
+    <div class="sec">
+      <h3>이번 달 가맹점 클레임</h3>
+      <p class="sub">접수된 클레임이 있으면 기록해 주세요. 없으면 비워두셔도 됩니다.</p>
+      <div id="h-cls"></div>
+      <button class="add" type="button" id="h-addcl">＋ 클레임 추가</button>
+    </div>
+
+    <div class="sec">
+      <h3>결과</h3>
+      <div id="h-score"></div>
+    </div>
+
+    <div class="sec">
+      <h3>전달 사항</h3>
+      <p class="sub">본사에 전할 내용이 있으면 적어주세요. (선택)</p>
+      <div class="field">
+        <textarea id="h-memo" placeholder="지원이 필요한 사항, 특이사항"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 이슈 보고서 ================= -->
+  <div id="v-clm" class="hide">
+    <div class="sec" style="margin-top:22px">
+      <div id="c-ro" class="hide"></div>
+      <div id="c-edit">
+      <h3>발생 내용</h3>
+      <p class="sub">해당하는 이슈 유형을 선택해 주세요.</p>
+      <div class="tiles" id="c-kinds"></div>
+
+      <div class="grp" style="margin-top:12px">
+        <div class="row"><label for="c-date">발생일</label><span class="in"><input type="date" id="c-date"></span></div>
+        <div class="row"><label>공장</label><span class="in"><b id="c-facname"></b></span></div>
+        <div class="row"><label for="c-prod">품목</label><span class="in"><select id="c-prod"></select></span></div>
+        <div class="row hide" id="c-prodetc-row"><label for="c-prodetc">품목명 직접 입력</label><span class="in"><input type="text" id="c-prodetc" placeholder="품목명"></span></div>
+        <div class="row"><label for="c-lot">생산일자</label><span class="in"><input type="text" id="c-lot" placeholder="로트 또는 생산일자"></span></div>
+        <div class="row"><label for="c-store">가맹점</label><span class="in"><input type="text" id="c-store" placeholder="접수 매장"></span></div>
+        <div class="row"><label for="c-writer">작성자</label><span class="in"><input type="text" id="c-writer" placeholder="성명"></span></div>
+      </div>
+
+      <div class="field" style="margin-top:12px">
+        <label for="c-detail">상세 내용</label>
+        <textarea id="c-detail" placeholder="언제, 어디서, 무엇이 발견되었는지 사실만 적어주세요."></textarea>
+        <div class="hint">관련 사진을 1장 이상 첨부해 주세요.</div>
+        <div id="c-ph1"></div>
+      </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>초기 조치 및 확인</h3>
+      <p class="sub">시간이 지나면 확인이 어려운 항목들입니다. 먼저 정리합니다.</p>
+      <div id="c-imm"></div>
+    </div>
+
+    <div class="sec">
+      <h3>원인 분석</h3>
+      <p class="sub">확인된 범위에서 작성해 주세요.</p>
+      <div class="tiles" id="c-verd"></div>
+      <div class="field" style="margin-top:12px">
+        <div id="c-cause"></div>
+        <div class="hint">측정값·기록번호처럼 <b>확인 가능한 사실</b>을 적어주세요. 관련 자료가 있으면 첨부해 주세요.</div>
+        <div id="c-ph2"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>재발 방지 대책</h3>
+      <p class="sub">이행 여부를 확인할 수 있도록 담당자와 완료 예정일을 함께 적어주세요.</p>
+      <div id="c-acts"></div>
+      <button class="add" type="button" id="c-addact">＋ 대책 추가</button>
+    </div>
+  </div>
+
+  <!-- ================= 본사 · 메뉴 ================= -->
+  <div id="v-hqmenu" class="hide">
+    <div class="hero">
+      <div class="eyebrow">(주)열정코리아</div>
+      <h1>본사 · <b>품질관리</b></h1>
+      <p>가맹점 이슈 접수 · 공장 배정 및 보고서 조회</p>
+    </div>
+    <div class="cards">
+      <button class="big" type="button" data-go="hq">
+        <span class="tx">
+          <span class="k">CS 접수 시</span>
+          <h2>이슈 접수 · 공장 배정</h2>
+          <span class="s">가맹점 클레임을 공장에 전달해 처리 요청</span>
+        </span>
+        <span class="ic">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true">
+            <path d="M12 3.5l8.5 15h-17l8.5-15z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M12 9.5v4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <circle cx="12" cy="16.6" r="1.05" fill="currentColor"/>
+          </svg>
+        </span>
+      </button>
+      <button class="big" type="button" data-go="hist">
+        <span class="tx">
+          <span class="k">조회 · 재출력</span>
+          <h2>보고서 이력</h2>
+          <span class="s">전 공장 · 기간·유형별 조회 · PDF 출력</span>
+        </span>
+        <span class="ic">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true">
+            <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M3.5 9h17" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M8 3v3M16 3v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M7.5 13h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+      </button>
+    </div>
+    <div class="stat" id="hq-stat"></div>
+  </div>
+
+  <!-- ================= 본사 · 이슈 접수·배정 ================= -->
+  <div id="v-hq" class="hide">
+    <div class="sec" style="margin-top:22px">
+      <h3>이슈 접수 · 공장 배정</h3>
+      <p class="sub">가맹점에서 접수한 내용을 적어 공장에 전달합니다. 공장 계정에 <b>처리 대기</b>로 표시됩니다.</p>
+      <div class="tiles" id="hq-kinds"></div>
+
+      <div class="grp" style="margin-top:12px">
+        <div class="row"><label for="hq-fac">공장</label><span class="in"><select id="hq-fac"></select></span></div>
+        <div class="row"><label for="hq-prod">품목</label><span class="in"><select id="hq-prod"></select></span></div>
+        <div class="row hide" id="hq-prodetc-row"><label for="hq-prodetc">품목명 직접 입력</label><span class="in"><input type="text" id="hq-prodetc" placeholder="품목명"></span></div>
+        <div class="row"><label for="hq-date">발생일</label><span class="in"><input type="date" id="hq-date"></span></div>
+        <div class="row"><label for="hq-lot">생산일자</label><span class="in"><input type="text" id="hq-lot" placeholder="로트 또는 생산일자"></span></div>
+        <div class="row"><label for="hq-store">가맹점</label><span class="in"><input type="text" id="hq-store" placeholder="접수 매장"></span></div>
+        <div class="row"><label for="hq-writer">본사 작성자</label><span class="in"><input type="text" id="hq-writer" placeholder="성명"></span></div>
+      </div>
+
+      <div class="field" style="margin-top:12px">
+        <label for="hq-detail">상세 내용</label>
+        <textarea id="hq-detail" placeholder="가맹점 접수 내용 — 언제, 어디서, 무엇이 발견되었는지 사실 위주로."></textarea>
+        <div class="hint">참고 사진이 있으면 첨부해 주세요. (선택)</div>
+        <div id="hq-ph"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>처리 대기 중</h3>
+      <p class="sub">아직 공장이 처리하지 않은 배정 건입니다.</p>
+      <div id="hq-pending"></div>
+    </div>
+  </div>
+
+  <!-- ================= 보고서 이력 조회 ================= -->
+  <div id="v-hist" class="hide">
+    <div class="sec" style="margin-top:22px">
+      <h3>보고서 이력</h3>
+      <p class="sub">조회 후 항목을 누르면 언제든 PDF로 다시 받을 수 있습니다.</p>
+      <div class="grp">
+        <div class="row hide" id="hist-fac-row"><label for="hist-fac">공장</label><span class="in"><select id="hist-fac"></select></span></div>
+        <div class="row"><label for="hist-type">유형</label><span class="in"><select id="hist-type"><option value="all">전체</option><option value="hyg">위생 리포트</option><option value="clm">이슈 보고서</option></select></span></div>
+        <div class="row"><label for="hist-from">시작일</label><span class="in"><input type="date" id="hist-from"></span></div>
+        <div class="row"><label for="hist-to">종료일</label><span class="in"><input type="date" id="hist-to"></span></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div id="hist-list"><div class="empty">‘조회’를 누르면 결과가 표시됩니다.</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="dock hide no-print" id="dock"><div class="dock-in" id="dockIn"></div></div>
+<div class="toast" id="toast"></div>
+<div class="lbx" id="lbx"><button class="cl" type="button" id="lbxCl">닫기</button><img id="lbxImg" src="" alt="사진"></div>
+<input type="file" id="picker" accept="image/*" capture="environment" multiple style="display:none">
+
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s)};
+  var esc=function(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+  var pad=function(n){return (n<10?"0":"")+n};
+
+  /* 공장별 공급 품목 · HACCP — 「공장별 공급 품목 리스트」 기준
+     name : 저장·표시에 쓰는 이름 (변경 시 과거 데이터와 어긋나므로 주의)
+     full : 정식 상호 / items: 공급 품목 / haccp: 인증 구분
+     pw   : ⚠ 현재 전 공장 공통 1234입니다. 운영 전 공장별 값으로 교체하세요. */
+  var FACTORIES=[
+    {name:"청암푸드",   full:"농업회사법인 유한회사 청암푸드", haccp:"인증", pw:"1234",
+     items:["머리슬라이스","차돌슬라이스","소창","뽈살항정수육"]},
+    {name:"혜윰에프엔비", full:"혜윰에프엔비", haccp:"인증", pw:"1234",
+     items:["밀키트-소내장탕","밀키트-부대찌개","밀키트-갈비탕","밀키트-장터국밥","밀키트-설렁탕","밀키트-순살닭볶음탕"]},
+    {name:"맘모스식품", full:"맘모스식품", haccp:"인증", pw:"1234",
+     items:["함박스테이크","완자돈까스"]},
+    {name:"부건에프엔비", full:"부건에프엔비", haccp:"인증", pw:"1234",
+     items:["국밥육수"]},
+    {name:"선정원푸드시스템", full:"주식회사 선정원푸드시스템", haccp:"인증", pw:"1234",
+     items:["5찬양념장","얼큰다대기","와사비육장"]},
+    {name:"솔푸드",     full:"주식회사 솔푸드", haccp:"인증", pw:"1234",
+     items:["열정감자탕","순살감자탕"]},
+    {name:"미진식품",   full:"미진식품", haccp:"인증", pw:"1234",
+     items:["절단순대"]},
+    {name:"엄지푸드",   full:"주식회사 엄지푸드", haccp:"인증", pw:"1234",
+     items:["깍두기"]},
+    {name:"나래식품",   full:"나래식품", haccp:"인증", pw:"1234",
+     items:["만두3종"]},
+    {name:"맥우성진푸드", full:"맥우성진푸드", haccp:"인증", pw:"1234",
+     items:["깐양"]},
+    {name:"한마음푸드", full:"농업회사법인 한마음푸드 주식회사", haccp:"OEM 인증", pw:"1234",
+     items:["꼬들보쌈"]},
+    {name:"굿푸드",     full:"굿푸드", haccp:"인증", pw:"1234",
+     items:["삼계탕"]},
+    {name:"예길식품",   full:"예길식품 주식회사", haccp:"인증", pw:"1234",
+     items:["겉절이"]}
+  ];
+  var START_YM="2026-07";   // 시행 시점. 이전 달(1~6월)은 실적 없음 = 0으로 표시
+  function facByName(n){ for(var i=0;i<FACTORIES.length;i++) if(FACTORIES[i].name===n) return FACTORIES[i]; return null; }
+  function itemsOf(n){ var f=facByName(n); return f?f.items:[]; }
+  /* HACCP 인증 마크 */
+  function haccpMark(f){
+    if(!f||!f.haccp) return "";
+    return '<span class="haccp'+(f.haccp!=="인증"?" oem":"")+'">'
+      +'<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">'
+        +'<path d="M12 2.6l7 2.6v6.1c0 4.4-3 8.2-7 9.3-4-1.1-7-4.9-7-9.3V5.2l7-2.6z" fill="currentColor" opacity=".16"/>'
+        +'<path d="M12 2.6l7 2.6v6.1c0 4.4-3 8.2-7 9.3-4-1.1-7-4.9-7-9.3V5.2l7-2.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>'
+        +'<path d="M8.6 12.1l2.3 2.3 4.5-4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>'
+      +'</svg>HACCP'+(f.haccp!=="인증"?" OEM":"")+'</span>';
+  }
+
+  var QS=[
+    "작업자 위생복·위생모·마스크 착용",
+    "작업 전 손 세척 및 소독 실시",
+    "종사자 건강진단(보건증) 유효 여부",
+    "작업장 바닥·배수구 청결 및 배수 상태",
+    "작업대·기구·용기 세척 및 소독",
+    "방충·방서 설비(포충등·트랩) 작동 상태",
+    "냉장·냉동고 온도 기준 준수 및 기록",
+    "원료·부재료 입고 검수 및 기록",
+    "선입선출 및 유통기한 관리",
+    "이물 검출 설비(금속검출기·X-ray·체) 작동 상태"
+  ];
+
+  var KINDS=[
+    {c:"이물",      d:"머리카락·벌레·비닐 등"},
+    {c:"원료 상태", d:"뼈조각·잔털·비계"},
+    {c:"변질·이취", d:"부패·냄새·부풀음"},
+    {c:"포장 불량", d:"터짐·구멍·실링"},
+    {c:"중량·규격", d:"중량·개수·비율"},
+    {c:"배송·수량", d:"결품·오배송"}
+  ];
+  var EV={
+    "이물":      ["이물 실물 확보","이물 분석 결과 (재질·성분·크기)","해당 로트 금속검출기·X-ray 기록 확인"],
+    "원료 상태": ["해당 부위 사진 확보","원료 입고 검수 및 전처리 기록 확인","동일 로트 재고 육안 검사"],
+    "변질·이취": ["개봉 전 포장 상태 사진 확보","해당 로트 살균·냉각 기록 확인","보관·유통 온도 기록 확인"],
+    "포장 불량": ["파손·실링 부위 사진 확보","해당 로트 실링 설정값 확인","동일 로트 재고 검사"],
+    "중량·규격": ["실측 자료 확보 (계량 사진 등)","공장 계량 기록 확인","표준 규격 대비 편차 확인"],
+    "배송·수량": ["생산일자·출고일 확인","출고 수량 및 송장 기록 확인","동일 로트 재고 수량 확인"]
+  };
+  var IMM=[
+    "제품(또는 이물) 실물 확보",
+    "동일 로트 재고 출고 보류",
+    "타 가맹점 통보",
+    "고객 대응 (사과·환불 등)"
+  ];
+  var VERD=[
+    {c:"공장",      d:"제조 단계"},
+    {c:"유통·배송", d:"운송 단계"},
+    {c:"매장·고객", d:"출하 이후"},
+    {c:"확인 중",   d:"판단 보류"}
+  ];
+  var SEG_CHK=[{v:"y",t:"정상"},{v:"n",t:"개선필요"},{v:"na",t:"해당없음"}];
+  var SEG_ACT=[{v:"y",t:"완료"},{v:"n",t:"미실시"},{v:"na",t:"해당없음"}];
+
+  /* ---------- 설문형 입력 정의 ----------
+     자유 서술로 받으면 나중에 사람이 다시 읽어야 한다.
+     항목을 쪼개서 받아두면 추출·분석이 기계적으로 가능하다.
+     id는 저장 키이자 추출 시 컬럼명이 되므로 바꾸지 말 것. */
+  var F_CAUSE=[
+    {id:"record", q:"어떤 기록을 확인하셨습니까?", ph:"예) 5/12 로트 X-ray 검출 기록, 입고 검수대장", req:false},
+    {id:"test",   q:"분석·시험 결과는 어떻게 나왔습니까?", ph:"측정값을 수치로 적어주세요", req:false},
+    {id:"why",    q:"그래서 어떻게 판단하셨습니까?", ph:"위 근거로 내린 결론", req:true}
+  ];
+  var F_ACT=[
+    {id:"what",   q:"무엇을 조치합니까?", ph:"바꾸는 내용", req:true},
+    {id:"scope",  q:"어디에 적용합니까?", ph:"예) 전 라인 / 해당 품목만", req:false},
+    {id:"verify", q:"효과를 어떻게 확인합니까?", ph:"예) 다음 3개 로트 전수검사", req:false}
+  ];
+
+  /* ================= 구글 시트 전송 =================
+     ⚠ Apps Script 웹앱을 배포하고 받은 /exec 주소를 여기에 넣으세요.
+        비워두면 전송하지 않고 기존처럼 이 기기에만 저장됩니다. */
+  var SHEET_URL = "https://script.google.com/macros/s/AKfycbzsekyLGLAyMP-ev66UJrGcbhHlP2e8KTNqj2snz3EfOjI1Uwh9L4PnpIcfblm-_HuTxw/exec";
+  var QKEY = "hk-queue";   // 전송 실패분 대기열
+
+  function queue(){ try{ return JSON.parse(localStorage.getItem(QKEY)||"[]"); }catch(e){ return []; } }
+  function setQueue(q){ try{ localStorage.setItem(QKEY, JSON.stringify(q)); }catch(e){} }
+
+  function post(payload){
+    // Apps Script는 text/plain으로 보내야 사전요청(preflight) 없이 통과한다
+    return fetch(SHEET_URL, {
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)
+    }).then(function(r){ return r.json(); });
+  }
+
+  /* 본사 서버(구글시트)에서 읽어온다 — 대기 배정건 / 과거 보고서 조회용 */
+  function apiGet(params){
+    if(!SHEET_URL) return Promise.reject(new Error("연결 주소가 없습니다."));
+    var qs=Object.keys(params).map(function(k){ return encodeURIComponent(k)+"="+encodeURIComponent(params[k]); }).join("&");
+    return fetch(SHEET_URL+"?"+qs).then(function(r){ return r.json(); });
+  }
+
+  /* 제출분을 시트로 보낸다. 실패하면 대기열에 넣고 다음 기회에 재시도. */
+  function sendToSheet(type, data){
+    if(!SHEET_URL) return Promise.resolve({skipped:true});
+    var payload={type:type, data:data};
+    return post(payload).then(function(res){
+      if(!res || !res.ok) throw new Error(res && res.error ? res.error : "서버 응답 오류");
+      return res;
+    }).catch(function(err){
+      var q=queue(); q.push(payload); setQueue(q);
+      throw err;
+    });
+  }
+
+  /* 앱을 열 때 밀린 전송분을 조용히 다시 보낸다 */
+  function flushQueue(){
+    if(!SHEET_URL) return;
+    var q=queue();
+    if(!q.length) return;
+    var rest=[], done=0, left=q.length;
+    q.forEach(function(p){
+      post(p).then(function(res){
+        if(!res||!res.ok) rest.push(p); else done++;
+      }).catch(function(){ rest.push(p); })
+      .then(function(){
+        if(--left===0){
+          setQueue(rest);
+          if(done) toast(done+"건이 본사로 전송되었습니다.");
+        }
+      });
+    });
+  }
+
+  var KH="hk-oem-hyg-v3", KC="hk-oem-clm-v2";
+  function loadAll(k){ try{ var r=localStorage.getItem(k); var o=r?JSON.parse(r):null; return (o&&o.list)?o.list:[]; }catch(e){ return []; } }
+  function saveAll(k,l){ try{ localStorage.setItem(k,JSON.stringify({list:l})); return true; }catch(e){ return false; } }
+  var HYG=loadAll(KH), CLM=loadAll(KC);
+
+  var d0=new Date();
+  var YM=d0.getFullYear()+"-"+pad(d0.getMonth()+1);
+  var TODAY=YM+"-"+pad(d0.getDate());
+
+  /* 본사(품질관리팀) 계정 — ⚠ 운영 전 비밀번호를 반드시 교체하세요 */
+  var HQ={name:"본사", full:"(주)열정코리아 · 품질관리팀", pw:"hq2026", hq:true, items:[]};
+
+  var view="login", H=null, C=null, A=null, cur=null;
+  var ME=null;             // 로그인한 계정 (공장 또는 본사)
+  var PENDING=[];          // 로그인 공장의 '대기' 배정건
+  var HQPEND=[];           // 본사 화면의 전체 대기건
+  var HISTH={}, HISTC={};  // 조회된 과거 보고서 (id → 객체)
+  var PV_RO=false;         // 미리보기가 '조회 재출력'(읽기전용)인지
+  try{ var s=sessionStorage.getItem("hk-fac"); if(s){ ME = (s===HQ.name) ? HQ : facByName(s); } }catch(e){}
+  if(ME) view = ME.hq ? "hqmenu" : "menu";
+
+  function blankA(){ return {kind:"",fac:"",prod:"",date:TODAY,lot:"",store:"",writer:"",detail:"",photos:{issue:[]}}; }
+
+  /* 로그인 공장의 대기 배정건을 서버에서 가져온다 */
+  function loadPending(){
+    if(!ME||ME.hq||!SHEET_URL){ PENDING=[]; return Promise.resolve(); }
+    return apiGet({action:"pending",fac:ME.name}).then(function(res){
+      PENDING=(res&&res.ok&&res.list)?res.list:[];
+    }).catch(function(){ PENDING=[]; });
+  }
+  function loadHqPending(){
+    if(!SHEET_URL){ HQPEND=[]; return Promise.resolve(); }
+    return apiGet({action:"pending"}).then(function(res){
+      HQPEND=(res&&res.ok&&res.list)?res.list:[];
+    }).catch(function(){ HQPEND=[]; });
+  }
+
+  function blankH(){ return {id:"",fac:"",ym:YM,writer:"",ans:{},fix:{},memo:"",claims:[],photos:{},savedAt:""}; }
+  function blankC(){ return {id:"",kind:"",date:TODAY,fac:"",prod:"",lot:"",store:"",writer:"",detail:"",
+    imm:{},note:{},verdict:"",cause:{},acts:[],photos:{},savedAt:""}; }
+  function blankAct(){ return {f:{},who:"",due:""}; }
+  /* 예전 임시저장본(자유 서술 문자열)을 설문형 구조로 옮긴다 */
+  function migrateC(c){
+    if(typeof c.cause==="string"){ var s=c.cause; c.cause={}; if(s.trim()) c.cause.why=s; }
+    if(!c.cause||typeof c.cause!=="object") c.cause={};
+    (c.acts||[]).forEach(function(a){
+      if(!a.f||typeof a.f!=="object"){ a.f={}; if(a.t&&String(a.t).trim()) a.f.what=String(a.t); }
+      delete a.t;
+    });
+    if(!c.note) c.note={}; if(!c.photos) c.photos={}; if(!c.imm) c.imm={};
+    return c;
+  }
+
+  /* ---------- 사진 ---------- */
+  var MAXPH=2, pickFor=null;
+  function ph(k){ if(!cur.photos[k]) cur.photos[k]=[]; return cur.photos[k]; }
+  function phHtml(k){
+    var l=ph(k), s='<div class="ph">';
+    l.forEach(function(p,i){
+      s+='<span class="th"><img src="'+p+'" alt="사진" data-zoom="'+p+'">'
+        +'<button class="x" type="button" data-rmph="'+k+'" data-i="'+i+'" aria-label="사진 삭제">✕</button></span>';
+    });
+    if(l.length<MAXPH) s+='<button class="addph" type="button" data-addph="'+k+'">＋<br>사진</button>';
+    return s+'</div>';
+  }
+  function shrink(f,cb){
+    var fr=new FileReader();
+    fr.onload=function(){
+      var im=new Image();
+      im.onload=function(){
+        var m=900,w=im.width,h=im.height,s=Math.min(1,m/Math.max(w,h));
+        var c=document.createElement("canvas");
+        c.width=Math.round(w*s); c.height=Math.round(h*s);
+        c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+        cb(c.toDataURL("image/jpeg",0.62));
+      };
+      im.onerror=function(){ toast("사진을 읽지 못했습니다.",1); cb(null); };
+      im.src=fr.result;
+    };
+    fr.onerror=function(){ toast("사진을 읽지 못했습니다.",1); cb(null); };
+    fr.readAsDataURL(f);
+  }
+  $("#picker").addEventListener("change",function(){
+    var k=pickFor; if(!k||!cur) return;
+    var fs=Array.prototype.slice.call(this.files||[]); if(!fs.length) return;
+    var l=ph(k), room=MAXPH-l.length;
+    if(room<=0){ toast("사진은 최대 "+MAXPH+"장입니다.",1); return; }
+    var take=fs.slice(0,room), left=take.length;
+    take.forEach(function(f){ shrink(f,function(u){ if(u) l.push(u); if(--left===0) render(); }); });
+  });
+
+  /* ---------- 세그먼트 ---------- */
+  function segHtml(k,v,opts){
+    return '<div class="seg">'+opts.map(function(o){
+      return '<button type="button" data-seg="'+k+'" data-v="'+o.v+'" aria-pressed="'+(v===o.v?"true":"false")+'">'+o.t+'</button>';
+    }).join("")+'</div>';
+  }
+
+  /* ---------- 점수 ---------- */
+  function score(){
+    var y=0,n=0,na=0;
+    QS.forEach(function(_,i){
+      var v=H.ans[i];
+      if(v==="y") y++; else if(v==="n") n++; else if(v==="na") na++;
+    });
+    var rated=y+n, left=QS.length-rated-na;
+    var sc=rated?Math.round(y/rated*100):0;
+    var g,cls;
+    if(left>0){ g="작성 중"; cls=""; }
+    else if(n>=3){ g="개선필요"; cls="warn"; }
+    else if(n>=1){ g="보통"; cls=""; }
+    else { g="양호"; cls="good"; }
+    return {y:y,n:n,na:na,left:left,sc:sc,g:g,cls:cls};
+  }
+
+  /* ---------- 렌더 ---------- */
+  function facOpts(sel){
+    return '<option value="">선택하세요</option>'+FACTORIES.map(function(f){
+      return '<option value="'+esc(f.name)+'"'+(f.name===sel?' selected':'')+'>'+esc(f.name)+'</option>';
+    }).join("");
+  }
+  /* 공장을 고르면 그 공장의 품목만 나온다. 목록에 없는 품목은 직접 입력. */
+  function itemOpts(fac,sel){
+    var its=itemsOf(fac);
+    if(!fac) return '<option value="">공장을 먼저 선택하세요</option>';
+    var known=its.indexOf(sel)>=0;
+    return '<option value="">선택하세요</option>'
+      + its.map(function(it){
+          return '<option value="'+esc(it)+'"'+(it===sel?' selected':'')+'>'+esc(it)+'</option>';
+        }).join("")
+      + '<option value="__etc"'+((sel&&!known)?' selected':'')+'>기타 (직접 입력)</option>';
+  }
+
+  /* ---------- 1단계 · 로그인 ---------- */
+  function renderLogin(){
+    $("#lg-fac").innerHTML='<option value="">선택하세요</option>'
+      +'<option value="__hq">🔒 본사 (품질관리팀)</option>'
+      +FACTORIES.map(function(f){ return '<option value="'+esc(f.name)+'">'+esc(f.name)+'</option>'; }).join("");
+    $("#facN").textContent=FACTORIES.length;
+    $("#lg-meta").textContent="비밀번호는 본사 품질관리팀에서 전달받으신 값을 입력하세요.";
+  }
+  function tryLogin(){
+    var n=$("#lg-fac").value, pw=$("#lg-pw").value;
+    if(!n){ toast("계정을 선택해 주세요.",1); return; }
+    if(!pw){ toast("비밀번호를 입력해 주세요.",1); return; }
+    var f=(n==="__hq") ? HQ : facByName(n);
+    if(!f || f.pw!==pw){ toast("비밀번호가 올바르지 않습니다.",1); $("#lg-pw").value=""; return; }
+    ME=f;
+    try{ sessionStorage.setItem("hk-fac",f.name); }catch(e){}
+    $("#lg-pw").value=""; window.scrollTo(0,0);
+    if(f.hq){ view="hqmenu"; render(); loadHqPending().then(function(){ if(view==="hqmenu") renderHqMenu(); }); return; }
+    view="menu"; render();
+    loadPending().then(function(){ if(view==="menu") render(); });
+  }
+  function logout(){
+    if(!confirm("로그아웃합니다.")) return;
+    try{ sessionStorage.removeItem("hk-fac"); }catch(e){}
+    ME=null; H=null; C=null; cur=null;
+    view="login"; window.scrollTo(0,0); render();
+  }
+
+  /* ---------- 2단계 · 메뉴 ---------- */
+  function renderMenu(){
+    $("#mn-fac").textContent=ME.full;
+    $("#mn-full").textContent=ME.name;
+    $("#mn-items").innerHTML=haccpMark(ME)+'<span class="cnt">공급 품목 '+ME.items.length+'종</span>';
+
+    // 이슈 카드 배지 + 대기건 목록
+    $("#clm-k").innerHTML='이슈 발생 시'+(PENDING.length?'<span class="badge">처리 대기 '+PENDING.length+'건</span>':'');
+    if(PENDING.length){
+      $("#pending").innerHTML='<div class="sectitle">본사 배정 · 처리 대기 '+PENDING.length+'건 — 눌러서 처리</div>'
+        +PENDING.map(function(p,i){
+          return '<button class="pitem" type="button" data-open="'+i+'">'
+            +'<span class="dot"></span>'
+            +'<span class="pt"><b>'+esc(p.kind||"이슈")+(p.prod?' · '+esc(p.prod):'')+'</b>'
+            +'<span>'+esc(p.date||p.created||"")+(p.store?' · '+esc(p.store):'')+(p.detail?' · '+esc(String(p.detail).slice(0,36)):'')+'</span></span>'
+            +'<span class="go">처리 ›</span></button>';
+        }).join("");
+    } else $("#pending").innerHTML='';
+
+    var mine=HYG.filter(function(r){ return r.fac===ME.name && r.ym===YM; });
+    var iss=CLM.filter(function(r){ return r.fac===ME.name; });
+    var draft=localStorage.getItem("hk-draft-h")||localStorage.getItem("hk-draft-c");
+    var any=(mine.length||iss.length||draft);
+    $("#stat").innerHTML=
+      '<div class="r"><span>처리 대기 이슈</span><b'+(PENDING.length?' class="on"':'')+'>'+PENDING.length+'건</b></div>'
+     +'<div class="r"><span>'+YM+' 위생 리포트</span><b'+(mine.length?' class="on"':'')+'>'+(mine.length?"제출 완료":"미제출")+'</b></div>'
+     +'<div class="r"><span>누적 이슈 보고서</span><b'+(iss.length?' class="on"':'')+'>'+iss.length+'건</b></div>'
+     +'<div class="r"><span>작성 중인 문서</span><b'+(draft?' class="on"':'')+'>'+(draft?"이어서 작성 가능":"없음")+'</b></div>'
+     +(any?'<div class="r"><span>제출 기록</span><button class="lnk" id="reset" type="button">이 기기에서 초기화</button></div>':'');
+  }
+
+  /* ---------- 본사 · 메뉴 ---------- */
+  function renderHqMenu(){
+    var n=HQPEND.length;
+    $("#hq-stat").innerHTML=
+      '<div class="r"><span>처리 대기 중 (전 공장)</span><b'+(n?' class="on"':'')+'>'+n+'건</b></div>';
+  }
+
+  /* ---------- 본사 · 이슈 접수·배정 ---------- */
+  function renderHq(){
+    if(!A) A=blankA();
+    $("#hq-kinds").innerHTML=KINDS.map(function(k){
+      return '<button class="tile" type="button" data-hqkind="'+esc(k.c)+'" aria-pressed="'+(A.kind===k.c?"true":"false")+'">'
+        +'<b>'+esc(k.c)+'</b><span>'+esc(k.d)+'</span></button>';
+    }).join("");
+    $("#hq-fac").innerHTML=facOpts(A.fac);
+    var etc=!!(A.prod && itemsOf(A.fac).indexOf(A.prod)<0);
+    $("#hq-prod").innerHTML=itemOpts(A.fac, etc?"__etc":A.prod);
+    $("#hq-prodetc-row").classList.toggle("hide", !etc);
+    $("#hq-prodetc").value = etc ? A.prod : "";
+    ["date","lot","store","writer","detail"].forEach(function(f){
+      var el=document.getElementById("hq-"+f); if(el) el.value=A[f]||"";
+    });
+    $("#hq-ph").innerHTML=phHtml("issue");
+    renderHqPending();
+  }
+  function renderHqPending(){
+    var el=$("#hq-pending");
+    if(!HQPEND.length){ el.innerHTML='<div class="empty">대기 중인 배정이 없습니다.</div>'; return; }
+    el.innerHTML=HQPEND.map(function(p){
+      return '<div class="pitem" style="cursor:default"><span class="dot"></span>'
+        +'<span class="pt"><b>'+esc(p.fac)+' · '+esc(p.kind||"")+(p.prod?' · '+esc(p.prod):'')+'</b>'
+        +'<span>'+esc(p.date||p.created||"")+(p.store?' · '+esc(p.store):'')+'</span></span></div>';
+    }).join("");
+  }
+  /* 본사 배정 전송 */
+  function assign(){
+    if(!A.kind){ toast("이슈 유형을 선택해 주세요.",1); return; }
+    if(!A.fac){ toast("공장을 선택해 주세요.",1); return; }
+    if(!A.prod||!A.prod.trim()){ toast("품목을 선택해 주세요.",1); return; }
+    if(!A.detail||!A.detail.trim()){ toast("상세 내용을 작성해 주세요.",1); return; }
+    var btn=$("#go"); if(btn){ btn.disabled=true; btn.textContent="배정 중…"; }
+    sendToSheet("assign",{
+      fac:A.fac, kind:A.kind, prod:A.prod, date:A.date, lot:A.lot,
+      store:A.store, writer:A.writer, detail:A.detail, photos:A.photos
+    }).then(function(){
+      toast(A.fac+"에 배정했습니다.");
+      A=blankA(); cur=A;
+      return loadHqPending();
+    }).then(function(){ render(); })
+    .catch(function(){ toast("배정 전송에 실패했습니다. 잠시 후 다시 시도해 주세요.",1); })
+    .then(function(){ if(btn){ btn.disabled=false; btn.textContent="공장에 배정"; } });
+  }
+
+  /* ---------- 배정건 열기 (공장) — 상단은 본사 작성분, 읽기전용 ---------- */
+  function openAssigned(p){
+    if(!p) return;
+    C=migrateC(blankC());
+    C.asgId=p.id; C._locked=true; C.fac=ME.name;
+    C.kind=p.kind||""; C.prod=p.prod||""; C.lot=p.lot||"";
+    C.store=p.store||""; C.date=p.date||TODAY; C.detail=p.detail||"";
+    C.photos={issue:(p.photos||[]).slice()};   // 본사가 올린 참고 사진(드라이브 URL)
+    cur=C; view="clm"; window.scrollTo(0,0); render();
+  }
+  function roOccur(o){
+    var ph=(o.photos&&o.photos.issue)||[];
+    return '<div class="rohdr">🔒 본사 접수 내용 · 아래 항목만 작성하시면 됩니다</div>'
+      +'<div class="robox"><dl class="rok">'
+      +'<dt>유형</dt><dd>'+esc(o.kind||"–")+'</dd>'
+      +'<dt>품목</dt><dd>'+esc(o.prod||"–")+'</dd>'
+      +'<dt>생산일자</dt><dd>'+esc(o.lot||"–")+'</dd>'
+      +'<dt>가맹점</dt><dd>'+esc(o.store||"–")+'</dd>'
+      +'<dt>발생일</dt><dd>'+esc(o.date||"–")+'</dd>'
+      +'</dl>'
+      +'<div class="rod">'+esc(o.detail||"")+'</div>'
+      +(ph.length?'<div class="roph">'+ph.map(function(u){ return '<img src="'+esc(u)+'" alt="본사 첨부" data-zoom="'+esc(u)+'">'; }).join("")+'</div>':'')
+      +'<div class="field" style="margin-top:12px;background:#fff"><label for="c-writer2">처리 담당자(작성자)</label>'
+      +'<input type="text" id="c-writer2" value="'+esc(o.writer||"")+'" placeholder="성명"></div>'
+      +'</div>';
+  }
+
+  /* 이 기기에 남은 제출 기록만 지운다. 본사(구글 시트)에 들어간 내용은 지워지지 않는다. */
+  function resetLocal(){
+    if(!confirm(
+      "이 기기에 저장된 "+ME.name+"의 제출 기록을 모두 지웁니다.\n\n"
+      +"• 메뉴의 ‘제출 완료’ 표시가 ‘미제출’로 돌아갑니다\n"
+      +"• 이미 본사(구글 시트)로 전송된 내용은 지워지지 않습니다\n"
+      +"• 되돌릴 수 없습니다\n\n계속할까요?")) return;
+    HYG=HYG.filter(function(r){ return r.fac!==ME.name; });
+    CLM=CLM.filter(function(r){ return r.fac!==ME.name; });
+    saveAll(KH,HYG); saveAll(KC,CLM);
+    localStorage.removeItem("hk-draft-h");
+    localStorage.removeItem("hk-draft-c");
+    render();
+    toast("제출 기록을 초기화했습니다.");
+  }
+
+  /* ---------- 미리보기 ---------- */
+  var prevFrom="hyg";
+  function phImgs(k){
+    var l=(cur.photos&&cur.photos[k])||[];
+    if(!l.length) return "";
+    return '<div class="pv-ph">'+l.map(function(p){
+      return '<img src="'+p+'" alt="첨부 사진" data-zoom="'+p+'">';
+    }).join("")+'</div>';
+  }
+  function nl2br(s){ return esc(s).replace(/\n/g,"<br>"); }
+
+  function renderPrev(){
+    $("#pv").innerHTML = (prevFrom==="hyg") ? prevHyg() : prevClm();
+  }
+
+  function prevHyg(){
+    var s=score(), st={y:"정상",n:"개선필요",na:"해당없음"};
+    var h='<div class="ph1"><div class="t">월간 위생 리포트</div>'
+      +'<div class="m">'+esc(H.fac||ME.name)+' · '+esc(H.ym)+' · 작성 '+esc(H.writer)+'</div></div>';
+
+    h+='<h4>종합 결과</h4>'
+      +'<div class="sc2"><span class="n">'+s.sc+'<span style="font-size:17px;color:var(--ink-3);font-weight:600"> / 100</span></span>'
+      +'<span class="g '+s.cls+'">'+s.g+'</span></div>'
+      +'<div class="kv"><dt>정상</dt><dd>'+s.y+'개</dd>'
+      +'<dt>개선필요</dt><dd>'+s.n+'개</dd>'
+      +(s.na?'<dt>해당없음</dt><dd>'+s.na+'개</dd>':'')+'</div>';
+
+    h+='<h4>점검 항목</h4>';
+    QS.forEach(function(q,i){
+      var v=H.ans[i], f=H.fix[i]||{};
+      h+='<div class="li"><span class="no">'+(i+1)+'</span><span class="tx">'+esc(q)
+        + (v==="n" ? '<div class="sub2">'
+            +'<div><span class="l">개선 내용</span>'+nl2br(f.what||"")+'</div>'
+            +'<div style="margin-top:5px"><span class="l">담당자</span>'+esc(f.who||"")
+            +' <span class="l" style="margin-left:8px">완료 예정</span>'+esc(f.due||"")+'</div>'
+            + phImgs("q"+i)
+          +'</div>' : '')
+        +'</span><span class="st '+(v==="y"?"y":v==="n"?"n":"")+'">'+(st[v]||"–")+'</span></div>';
+    });
+
+    h+='<h4>이번 달 가맹점 클레임</h4>';
+    if(!H.claims.length) h+='<div class="none2">접수된 클레임 없음</div>';
+    else H.claims.forEach(function(c){
+      h+='<div class="li"><span class="tx"><b>'+esc(c.kind||"")+'</b> '+esc(c.date||"")
+        +'<div class="sub2"><div>'+nl2br(c.text||"")+'</div>'
+        +'<div style="margin-top:5px"><span class="l">조치</span>'+nl2br(c.act||"")+'</div></div>'
+        +'</span></div>';
+    });
+
+    if((H.memo||"").trim()){
+      h+='<h4>전달 사항</h4><div class="sub2">'+nl2br(H.memo)+'</div>';
+    }
+    return h;
+  }
+
+  function prevClm(){
+    var st={y:"완료",n:"미실시",na:"해당없음"};
+    var h='<div class="ph1"><div class="t">이슈 처리결과 보고서</div>'
+      +'<div class="m">'+esc(C.fac||ME.name)+' · '+esc(C.date)+' · 작성 '+esc(C.writer)+'</div></div>';
+
+    h+='<h4>발생 내용</h4>'
+      +'<div class="kv">'
+      +'<dt>유형</dt><dd>'+esc(C.kind)+'</dd>'
+      +'<dt>품목</dt><dd>'+esc(C.prod)+'</dd>'
+      +'<dt>생산일자</dt><dd>'+esc(C.lot||"–")+'</dd>'
+      +'<dt>가맹점</dt><dd>'+esc(C.store||"–")+'</dd>'
+      +'</div>'
+      +'<div class="sub2" style="margin-top:10px">'+nl2br(C.detail)+phImgs("issue")+'</div>';
+
+    h+='<h4>초기 조치 및 확인</h4>';
+    IMM.concat(EV[C.kind]||[]).forEach(function(q,i){
+      var k="i"+i, v=C.imm[k];
+      h+='<div class="li"><span class="tx">'+esc(q)
+        + (v==="n" ? '<div class="sub2"><span class="l">사유</span>'+nl2br(C.note[k]||"")+'</div>' : '')
+        +'</span><span class="st '+(v==="y"?"y":v==="n"?"n":"")+'">'+(st[v]||"–")+'</span></div>';
+    });
+
+    h+='<h4>원인 분석</h4>'
+      +'<div class="kv"><dt>발생 단계</dt><dd>'+esc(C.verdict)+'</dd></div>'
+      +'<div class="sub2" style="margin-top:10px">'
+      + F_CAUSE.map(function(f){
+          var v=(C.cause[f.id]||"").trim();
+          if(!v) return "";
+          return '<div style="margin-bottom:5px"><span class="l">'+esc(f.q)+'</span><br>'+nl2br(v)+'</div>';
+        }).join("")
+      +'</div>'
+      + phImgs("test");
+
+    h+='<h4>재발 방지 대책</h4>';
+    C.acts.forEach(function(a,i){
+      h+='<div class="li"><span class="no">'+(i+1)+'</span><span class="tx">'
+        + nl2br((a.f&&a.f.what)||"")
+        +'<div class="sub2">'
+        + (a.f&&a.f.scope ? '<div><span class="l">적용 범위</span>'+nl2br(a.f.scope)+'</div>' : '')
+        + (a.f&&a.f.verify ? '<div style="margin-top:4px"><span class="l">검증 방법</span>'+nl2br(a.f.verify)+'</div>' : '')
+        +'<div style="margin-top:5px"><span class="l">담당자</span>'+esc(a.who)
+        +' <span class="l" style="margin-left:8px">완료 예정</span>'+esc(a.due)+'</div>'
+        +'</div></span></div>';
+    });
+    return h;
+  }
+
+  /* ---------- 품목별 이슈 현황 ---------- */
+  function months2026(){
+    var a=[]; for(var m=1;m<=12;m++) a.push("2026-"+pad(m)); return a;
+  }
+  function renderStat(){
+    var mine=CLM.filter(function(r){ return r.fac===ME.name; });
+    var byM={}; months2026().forEach(function(m){ byM[m]=0; });
+    mine.forEach(function(r){
+      var m=(r.date||"").slice(0,7);
+      if(byM[m]!==undefined) byM[m]++;
+    });
+    var max=Math.max(1, Math.max.apply(null, months2026().map(function(m){return byM[m];})));
+    $("#st-chart").innerHTML=months2026().map(function(m){
+      var v=byM[m], before=(m<START_YM);
+      var h=Math.round(v/max*100);
+      return '<div class="col'+(before?" pre":"")+'">'
+        +'<span class="v">'+(before?"–":v)+'</span>'
+        +'<span class="bar" style="height:'+(v?Math.max(6,h):2)+'%"></span>'
+        +'<span class="m">'+(+m.slice(5))+'</span>'
+      +'</div>';
+    }).join("");
+
+    var byI={}; ME.items.forEach(function(it){ byI[it]=0; });
+    var etc=0;
+    mine.forEach(function(r){
+      if(byI[r.prod]!==undefined) byI[r.prod]++; else if(r.prod) etc++;
+    });
+    var rows=ME.items.map(function(it){ return {k:it,v:byI[it]}; });
+    if(etc) rows.push({k:"기타",v:etc});
+    var imax=Math.max(1, Math.max.apply(null, rows.map(function(r){return r.v;})));
+    $("#st-items").innerHTML='<div class="bars">'+rows.map(function(r){
+      return '<div class="b">'
+        +'<span class="k">'+esc(r.k)+'</span>'
+        +'<span class="t"><i style="width:'+(r.v/imax*100)+'%"></i></span>'
+        +'<span class="v">'+r.v+'</span>'
+      +'</div>';
+    }).join("")+'</div>';
+
+    var byK={}; KINDS.forEach(function(k){ byK[k.c]=0; });
+    mine.forEach(function(r){ if(byK[r.kind]!==undefined) byK[r.kind]++; });
+    var kmax=Math.max(1, Math.max.apply(null, KINDS.map(function(k){return byK[k.c];})));
+    $("#st-kinds").innerHTML='<div class="bars">'+KINDS.map(function(k){
+      return '<div class="b">'
+        +'<span class="k">'+esc(k.c)+'</span>'
+        +'<span class="t"><i style="width:'+(byK[k.c]/kmax*100)+'%"></i></span>'
+        +'<span class="v">'+byK[k.c]+'</span>'
+      +'</div>';
+    }).join("")+'</div>';
+  }
+
+  function renderHyg(){
+    $("#h-facname").innerHTML=esc(ME.name)+haccpMark(ME);
+    $("#h-ym").value=H.ym;
+    $("#h-writer").value=H.writer;
+    $("#h-memo").value=H.memo;
+
+    $("#h-qs").innerHTML=QS.map(function(q,i){
+      var v=H.ans[i], no=(v==="n"), f=H.fix[i]||{};
+      return '<div class="q '+(no?"flag":"")+'">'
+        +'<div class="n">'+(i+1)+' / '+QS.length+'</div>'
+        +'<div class="t">'+esc(q)+'</div>'
+        + segHtml("q"+i,v,SEG_CHK)
+        + (no?('<div class="more">'
+            +'<div class="lb">개선 계획</div>'
+            +'<textarea data-fix="'+i+'" data-f="what" placeholder="개선이 필요한 내용">'+esc(f.what||"")+'</textarea>'
+            +'<div class="two">'
+              +'<input type="text" data-fix="'+i+'" data-f="who" value="'+esc(f.who||"")+'" placeholder="담당자">'
+              +'<input type="date" data-fix="'+i+'" data-f="due" value="'+esc(f.due||"")+'">'
+            +'</div>'
+            + phHtml("q"+i)
+          +'</div>'):'')
+      +'</div>';
+    }).join("");
+
+    $("#h-cls").innerHTML = H.claims.length ? H.claims.map(function(c,i){
+      return '<div class="item" data-ci="'+i+'">'
+        +'<button class="del" type="button" data-rmcl="'+i+'" aria-label="삭제">✕</button>'
+        +'<div class="two" style="margin-bottom:8px">'
+          +'<input type="date" data-cf="date" value="'+esc(c.date)+'">'
+          +'<select data-cf="kind" style="background:var(--card-2);border-radius:var(--r-sm);padding:11px 13px">'
+            +KINDS.map(function(k){return '<option'+(k.c===c.kind?' selected':'')+'>'+esc(k.c)+'</option>';}).join("")
+          +'</select>'
+        +'</div>'
+        +'<input type="text" data-cf="text" value="'+esc(c.text)+'" placeholder="클레임 내용">'
+        +'<input type="text" data-cf="act" value="'+esc(c.act)+'" placeholder="조치 내용" style="margin-bottom:0">'
+      +'</div>';
+    }).join("") : '<div class="empty">접수된 클레임 없음</div>';
+
+    var s=score();
+    $("#h-score").innerHTML=
+      '<div class="score '+s.cls+'">'
+      +'<div class="v">'+(s.left>0?"–":s.sc)+'<small> / 100</small></div>'
+      +'<div class="g">'+s.g+'</div>'
+      +'<div class="d">'+(s.left>0
+          ? (s.left+'개 항목이 남았습니다.')
+          : ('정상 '+s.y+' · 개선필요 '+s.n+(s.na?' · 해당없음 '+s.na:'')
+             +(s.n?'<br>개선필요 항목은 개선 계획과 사진이 필요합니다.':'<br>개선 사항이 없습니다.')))
+      +'</div></div>';
+
+    setProg((QS.length-s.left)/QS.length);
+    $("#navCnt").textContent=(QS.length-s.left)+" / "+QS.length;
+  }
+
+  function renderClm(){
+    if(C._locked){
+      // 본사 배정건 — 발생 내용은 본사 작성분(읽기전용)
+      $("#c-ro").classList.remove("hide");
+      $("#c-edit").classList.add("hide");
+      $("#c-ro").innerHTML=roOccur(C);
+    } else {
+      $("#c-ro").classList.add("hide");
+      $("#c-edit").classList.remove("hide");
+      $("#c-kinds").innerHTML=KINDS.map(function(k){
+        return '<button class="tile" type="button" data-kind="'+esc(k.c)+'" aria-pressed="'+(C.kind===k.c?"true":"false")+'">'
+          +'<b>'+esc(k.c)+'</b><span>'+esc(k.d)+'</span></button>';
+      }).join("");
+      $("#c-facname").innerHTML=esc(ME.name)+haccpMark(ME);
+      // 품목: 로그인한 공장의 공급 품목만 + 직접 입력
+      var etc = !!(C.prod && itemsOf(C.fac).indexOf(C.prod)<0);
+      $("#c-prod").innerHTML=itemOpts(C.fac, etc?"__etc":C.prod);
+      $("#c-prodetc-row").classList.toggle("hide", !etc);
+      $("#c-prodetc").value = etc ? C.prod : "";
+      ["date","lot","store","writer","detail"].forEach(function(f){
+        var el=document.getElementById("c-"+f); if(el) el.value=C[f]||"";
+      });
+      $("#c-ph1").innerHTML=phHtml("issue");
+    }
+    $("#c-ph2").innerHTML=phHtml("test");
+
+    var list=IMM.concat(C.kind?(EV[C.kind]||[]):[]);
+    $("#c-imm").innerHTML=list.map(function(q,i){
+      var k="i"+i, v=C.imm[k], no=(v==="n");
+      return '<div class="q '+(no?"flag":"")+'">'
+        +'<div class="t">'+esc(q)+'</div>'
+        + segHtml("imm:"+k,v,SEG_ACT)
+        + (no?('<div class="more"><div class="lb">미실시 사유</div>'
+            +'<textarea data-note="'+k+'" placeholder="실시하지 못한 사정을 적어주세요.">'+esc(C.note[k]||"")+'</textarea></div>'):'')
+      +'</div>';
+    }).join("");
+    if(!C.kind) $("#c-imm").innerHTML+='<div class="empty">이슈 유형을 선택하면 확인 사항이 추가됩니다.</div>';
+
+    $("#c-verd").innerHTML=VERD.map(function(v){
+      return '<button class="tile" type="button" data-verd="'+esc(v.c)+'" aria-pressed="'+(C.verdict===v.c?"true":"false")+'">'
+        +'<b>'+esc(v.c)+'</b><span>'+esc(v.d)+'</span></button>';
+    }).join("");
+
+    // 판단 근거 — 설문형
+    $("#c-cause").innerHTML=F_CAUSE.map(function(f){
+      return '<div class="ask">'
+        +'<label for="cz-'+f.id+'">'+esc(f.q)+(f.req?' <em>필수</em>':'')+'</label>'
+        +'<textarea id="cz-'+f.id+'" data-cz="'+f.id+'" placeholder="'+esc(f.ph)+'">'+esc(C.cause[f.id]||"")+'</textarea>'
+      +'</div>';
+    }).join("");
+
+    // 대책 — 설문형
+    $("#c-acts").innerHTML = C.acts.length ? C.acts.map(function(a,i){
+      var lack=!(a.f&&a.f.what&&a.f.what.trim()) || !a.who || !a.who.trim() || !a.due;
+      return '<div class="item '+(lack?"flag":"")+'" data-ai="'+i+'">'
+        +'<button class="del" type="button" data-rmact="'+i+'" aria-label="삭제">✕</button>'
+        +'<div class="no">대책 '+(i+1)+'</div>'
+        + F_ACT.map(function(f){
+            return '<div class="ask sm">'
+              +'<label>'+esc(f.q)+(f.req?' <em>필수</em>':'')+'</label>'
+              +'<textarea data-af2="'+f.id+'" placeholder="'+esc(f.ph)+'">'+esc((a.f&&a.f[f.id])||"")+'</textarea>'
+            +'</div>';
+          }).join("")
+        +'<div class="ask sm"><label>담당자 · 완료 예정일 <em>필수</em></label>'
+          +'<div class="two">'
+            +'<input type="text" data-af="who" value="'+esc(a.who)+'" placeholder="담당자">'
+            +'<input type="date" data-af="due" value="'+esc(a.due)+'">'
+          +'</div>'
+        +'</div>'
+      +'</div>';
+    }).join("") : '<div class="empty">등록된 대책이 없습니다.</div>';
+
+    var steps=[C.kind, (C.photos["issue"]||[]).length, C.verdict, C.acts.length].filter(Boolean).length;
+    setProg(steps/4);
+    $("#navCnt").textContent=steps+" / 4";
+  }
+
+  function setProg(r){ $("#prog").firstElementChild.style.width=Math.round(Math.max(0,Math.min(1,r))*100)+"%"; }
+
+  /* ---------- 보고서 이력 조회 ---------- */
+  function renderHist(){
+    if(ME.hq){
+      $("#hist-fac-row").classList.remove("hide");
+      if(!$("#hist-fac").options.length)
+        $("#hist-fac").innerHTML='<option value="">전체 공장</option>'
+          +FACTORIES.map(function(f){ return '<option value="'+esc(f.name)+'">'+esc(f.name)+'</option>'; }).join("");
+    } else {
+      $("#hist-fac-row").classList.add("hide");
+    }
+    if(!$("#hist-from").value) $("#hist-from").value=START_YM+"-01";
+    if(!$("#hist-to").value) $("#hist-to").value=TODAY;
+  }
+  function inRange(dstr,from,to){
+    if(!dstr) return true;
+    if(from && dstr<from) return false;
+    if(to && dstr>to) return false;
+    return true;
+  }
+  /* 서버 조회분에 이 기기 로컬 제출분을 겹친다 (같은 id는 로컬 우선 — 사진 원본 화질) */
+  function mergeLocal(server, local, fac, kind, from, to){
+    var byId={}; (server||[]).forEach(function(o){ if(o&&o.id) byId[o.id]=o; });
+    (local||[]).forEach(function(o){
+      if(fac && o.fac!==fac) return;
+      var d=(kind==="hyg")?((o.ym||"")+"-15"):(o.date||"");
+      if(!inRange(d,from,to)) return;
+      if(o&&o.id) byId[o.id]=o;
+    });
+    return Object.keys(byId).map(function(k){ return byId[k]; });
+  }
+  function runHist(){
+    var type=$("#hist-type").value, from=$("#hist-from").value, to=$("#hist-to").value;
+    var scope = ME.hq ? ($("#hist-fac").value?"fac":"all") : "fac";
+    var fac = ME.hq ? $("#hist-fac").value : ME.name;
+    var listEl=$("#hist-list"); listEl.innerHTML='<div class="empty">불러오는 중…</div>';
+    var params={action:"history",scope:scope};
+    if(fac) params.fac=fac;
+    if(from) params.from=from;
+    if(to) params.to=to;
+    apiGet(params).then(function(res){
+      var hyg=(res&&res.hyg)||[], clm=(res&&res.clm)||[];
+      hyg=mergeLocal(hyg, HYG, fac, "hyg", from, to);
+      clm=mergeLocal(clm, CLM, fac, "clm", from, to);
+      HISTH={}; hyg.forEach(function(o){ HISTH[o.id]=o; });
+      HISTC={}; clm.forEach(function(o){ o=migrateC(o); HISTC[o.id]=o; });
+      var items=[];
+      if(type!=="clm") hyg.forEach(function(o){ items.push({t:"hyg",o:o,d:(o.ym||o._stamp||"")}); });
+      if(type!=="hyg") clm.forEach(function(o){ items.push({t:"clm",o:o,d:(o.date||o._stamp||"")}); });
+      items.sort(function(a,b){ return a.d<b.d?1:(a.d>b.d?-1:0); });
+      if(!items.length){ listEl.innerHTML='<div class="empty">해당 조건의 보고서가 없습니다.</div>'; return; }
+      listEl.innerHTML=items.map(function(it){
+        var o=it.o, isH=(it.t==="hyg");
+        var title=isH?('위생 리포트 · '+esc(o.ym||"")):('이슈 · '+esc(o.kind||"")+(o.prod?' · '+esc(o.prod):''));
+        var sub=(isH?('점수 '+(o.score!=null?o.score:"–")+(o.grade?' · '+esc(o.grade):''))
+                    :(esc(o.store||"–")+(o.verdict?' · '+esc(o.verdict):'')))
+                +' · '+esc(o.fac||"")+(o.writer?(' · '+esc(o.writer)):'');
+        return '<button class="pitem" type="button" data-hist="'+it.t+':'+esc(o.id)+'">'
+          +'<span class="pt"><b>'+title+'</b><span>'+esc(it.d)+' · '+sub+'</span></span>'
+          +'<span class="go">PDF ›</span></button>';
+      }).join("");
+    }).catch(function(){
+      listEl.innerHTML='<div class="empty">조회에 실패했습니다. 연결 상태를 확인해 주세요.</div>';
+    });
+  }
+  function openHist(kind,id){
+    var o=(kind==="hyg")?HISTH[id]:HISTC[id];
+    if(!o){ toast("보고서를 찾지 못했습니다.",1); return; }
+    if(kind==="hyg"){ H=o; } else { C=o; }
+    cur=o; prevFrom=kind; PV_RO=true;
+    view="prev"; window.scrollTo(0,0); render();
+  }
+  function pdfMeta(kind,o){
+    if(kind==="hyg"){
+      return { t:"월간 위생 리포트",
+        m:(o.fac||"")+" · "+(o.ym||"")+" · 작성 "+(o.writer||"")+(o.score!=null?(" · "+o.score+"점 "+(o.grade||"")):""),
+        f:"위생리포트_"+String(o.fac||"").replace(/[\\/:*?"<>|]/g,"")+"_"+String(o.ym||"").replace("-","")+".pdf" };
+    }
+    return { t:"이슈 처리결과 보고서",
+      m:(o.fac||"")+" · "+(o.date||"")+" · "+(o.kind||"")+" · 발생 단계: "+(o.verdict||"")+" · 작성 "+(o.writer||""),
+      f:"이슈보고서_"+String(o.fac||"").replace(/[\\/:*?"<>|]/g,"")+"_"+String(o.date||"").replace(/-/g,"")+".pdf" };
+  }
+
+  function renderDock(){
+    var d=$("#dock");
+    if(view==="menu"||view==="hqmenu"||view==="stat"){ d.classList.add("hide"); return; }
+    d.classList.remove("hide");
+    if(view==="login"){
+      $("#dockIn").innerHTML='<button class="btn" id="go" type="button">로그인</button>';
+      $("#go").addEventListener("click",tryLogin);
+      return;
+    }
+    if(view==="hq"){
+      $("#dockIn").innerHTML='<button class="btn" id="go" type="button">공장에 배정</button>';
+      $("#go").addEventListener("click",assign);
+      return;
+    }
+    if(view==="hist"){
+      $("#dockIn").innerHTML='<button class="btn" id="go" type="button">조회</button>';
+      $("#go").addEventListener("click",runHist);
+      return;
+    }
+    if(view==="prev"){
+      if(PV_RO){
+        $("#dockIn").innerHTML='<button class="btn gh" id="edit" type="button">‹ 목록</button>'
+          +'<button class="btn" id="go" type="button">PDF 저장</button>';
+        $("#go").addEventListener("click",function(){ var mm=pdfMeta(prevFrom,cur); makePdf(mm.t,mm.m,mm.f,null); });
+        $("#edit").addEventListener("click",function(){ PV_RO=false; view="hist"; window.scrollTo(0,0); render(); });
+        return;
+      }
+      $("#dockIn").innerHTML='<button class="btn gh" id="edit" type="button">수정</button>'
+        +'<button class="btn" id="go" type="button">제출하고 PDF 받기</button>';
+      $("#go").addEventListener("click",submit);
+      $("#edit").addEventListener("click",function(){ view=prevFrom; window.scrollTo(0,0); render(); });
+      return;
+    }
+    // hyg / clm 작성 — 배정건(읽기전용 상단)은 임시저장 없이 미리보기만
+    var lockedClm=(view==="clm" && C && C._locked);
+    $("#dockIn").innerHTML=(lockedClm?'':'<button class="btn gh" id="tmp" type="button">임시저장</button>')
+      +'<button class="btn" id="go" type="button">미리보기</button>';
+    $("#go").addEventListener("click",preview);
+    var tmp=$("#tmp");
+    if(tmp) tmp.addEventListener("click",function(){
+      localStorage.setItem(view==="hyg"?"hk-draft-h":"hk-draft-c",JSON.stringify(cur));
+      toast("임시 저장했습니다.");
+    });
+  }
+
+  /* 미리보기로 넘어가기 전에 검증한다 — 빠진 항목을 여기서 잡아준다 */
+  function preview(){
+    var err=(view==="hyg")?checkH():checkC();
+    if(err){ toast(err,1); return; }
+    prevFrom=view; view="prev"; window.scrollTo(0,0); render();
+  }
+
+  var TTL={login:"",menu:"",hqmenu:"",hyg:"월간 위생 리포트",clm:"이슈 처리결과 보고서",stat:"품목별 이슈 현황",hq:"이슈 접수·배정",hist:"보고서 이력",prev:"미리보기"};
+  function render(){
+    ["login","menu","hqmenu","hyg","clm","stat","hq","hist","prev"].forEach(function(v){
+      $("#v-"+v).classList.toggle("hide", view!==v);
+    });
+    $("#back").classList.toggle("hide", view==="login");
+    $("#back").textContent = (view==="menu"||view==="hqmenu") ? "로그아웃"
+      : (view==="prev" ? (PV_RO?"‹ 목록":"‹ 수정") : "‹ 메뉴");
+    $("#navTtl").textContent=TTL[view]||"";
+    $("#navCnt").textContent="";
+    if(view!=="hyg"&&view!=="clm") setProg(0);
+    if(view==="login") renderLogin();
+    if(view==="menu") renderMenu();
+    if(view==="hqmenu") renderHqMenu();
+    if(view==="stat") renderStat();
+    if(view==="hyg") renderHyg();
+    if(view==="clm") renderClm();
+    if(view==="hq") renderHq();
+    if(view==="hist") renderHist();
+    if(view==="prev") renderPrev();
+    renderDock();
+  }
+
+  /* ---------- 이벤트 ---------- */
+  document.addEventListener("click",function(e){
+    var a=e.target.closest("[data-addph]");
+    if(a){ pickFor=a.getAttribute("data-addph"); $("#picker").value=""; $("#picker").click(); return; }
+    var r=e.target.closest("[data-rmph]");
+    if(r){ ph(r.getAttribute("data-rmph")).splice(+r.getAttribute("data-i"),1); render(); return; }
+    var z=e.target.closest("img[data-zoom]");
+    if(z){ $("#lbxImg").src=z.getAttribute("data-zoom"); $("#lbx").classList.add("on"); return; }
+
+    var g=e.target.closest("[data-go]");
+    if(g){
+      var to=g.getAttribute("data-go");
+      if(to==="hyg"){
+        var dh=localStorage.getItem("hk-draft-h");
+        H=dh?JSON.parse(dh):blankH();
+        if(!H.fix)H.fix={}; if(!H.photos)H.photos={};
+        H.fac=ME.name;                       // 로그인한 공장으로 고정
+        cur=H; view="hyg";
+      } else if(to==="clm"){
+        var dc=localStorage.getItem("hk-draft-c");
+        C=migrateC(dc?JSON.parse(dc):blankC());
+        C._locked=false; C.asgId="";         // 자체 등록 — 배정건 아님
+        if(C.fac!==ME.name){ C.fac=ME.name; C.prod=""; }
+        cur=C; view="clm";
+      } else if(to==="hq"){
+        if(!A) A=blankA(); cur=A; view="hq";
+      } else if(to==="hist"){
+        cur=null; view="hist";
+      } else { cur=null; view="stat"; }
+      window.scrollTo(0,0); render(); return;
+    }
+    var op=e.target.closest("[data-open]");
+    if(op){ openAssigned(PENDING[+op.getAttribute("data-open")]); return; }
+    var hqk=e.target.closest("[data-hqkind]");
+    if(hqk){ var hv=hqk.getAttribute("data-hqkind"); A.kind=(A.kind===hv?"":hv); render(); return; }
+    var hst=e.target.closest("[data-hist]");
+    if(hst){ var pp=hst.getAttribute("data-hist"), ix=pp.indexOf(":"); openHist(pp.slice(0,ix), pp.slice(ix+1)); return; }
+    if(e.target.closest("#reset")){ resetLocal(); return; }
+    if(e.target.closest("#back")){
+      if(view==="menu"||view==="hqmenu"){ logout(); return; }
+      if(view==="prev"){
+        if(PV_RO){ PV_RO=false; view="hist"; } else view=prevFrom;
+        window.scrollTo(0,0); render(); return;
+      }
+      if(view==="hq"||view==="hist"){ view=ME.hq?"hqmenu":"menu"; cur=null; window.scrollTo(0,0); render(); return; }
+      if((view==="hyg"||view==="clm") && !confirm("메뉴로 돌아갑니다. 임시저장하지 않은 내용은 사라집니다.")) return;
+      view=ME.hq?"hqmenu":"menu"; cur=null; window.scrollTo(0,0); render(); return;
+    }
+    var sg=e.target.closest("[data-seg]");
+    if(sg){
+      var k=sg.getAttribute("data-seg"), v=sg.getAttribute("data-v");
+      if(k.indexOf("imm:")===0){
+        var ik=k.slice(4);
+        C.imm[ik]=(C.imm[ik]===v?"":v);
+      }else{
+        var i=+k.slice(1);
+        H.ans[i]=(H.ans[i]===v?"":v);
+        if(H.ans[i]!=="n"){ delete H.fix[i]; delete H.photos["q"+i]; }
+      }
+      render(); return;
+    }
+    var kd=e.target.closest("[data-kind]");
+    if(kd){ var kk=kd.getAttribute("data-kind"); C.kind=(C.kind===kk?"":kk); render(); return; }
+    var vd=e.target.closest("[data-verd]");
+    if(vd){ var vv=vd.getAttribute("data-verd"); C.verdict=(C.verdict===vv?"":vv); render(); return; }
+    if(e.target.closest("#h-addcl")){ H.claims.push({date:"",kind:KINDS[0].c,text:"",act:""}); render(); return; }
+    var rc=e.target.closest("[data-rmcl]");
+    if(rc){ H.claims.splice(+rc.getAttribute("data-rmcl"),1); render(); return; }
+    if(e.target.closest("#c-addact")){ C.acts.push(blankAct()); render(); return; }
+    var ra=e.target.closest("[data-rmact]");
+    if(ra){ C.acts.splice(+ra.getAttribute("data-rmact"),1); render(); return; }
+  });
+
+  function autogrow(el){
+    if(el.tagName!=="TEXTAREA") return;
+    el.style.height="auto"; el.style.height=(el.scrollHeight)+"px";
+  }
+  document.addEventListener("input",function(e){
+    var el=e.target;
+    autogrow(el);
+    if(!cur) return;
+    if(el.id==="c-writer2"){ C.writer=el.value; return; }
+    if(el.id && el.id.indexOf("hq-")===0){
+      var hkey=el.id.slice(3);
+      if(hkey==="prodetc"){ A.prod=el.value; return; }
+      if(["date","lot","store","writer","detail"].indexOf(hkey)>=0){ A[hkey]=el.value; return; }
+      return;
+    }
+    if(el.id==="h-ym"){ H.ym=el.value; return; }
+    if(el.id==="h-writer"){ H.writer=el.value; return; }
+    if(el.id==="h-memo"){ H.memo=el.value; return; }
+    var fx=el.getAttribute&&el.getAttribute("data-fix");
+    if(fx!==null&&fx!==undefined&&fx!==""){
+      var ix=+fx; if(!H.fix[ix]) H.fix[ix]={};
+      H.fix[ix][el.getAttribute("data-f")]=el.value; return;
+    }
+    var cw=el.closest&&el.closest("[data-ci]");
+    if(cw){ var cf=el.getAttribute("data-cf"); if(cf) H.claims[+cw.getAttribute("data-ci")][cf]=el.value; return; }
+    if(el.id==="c-prodetc"){ C.prod=el.value; return; }
+    if(el.id&&el.id.indexOf("c-")===0){
+      var key=el.id.slice(2);
+      if(["date","lot","store","writer","detail"].indexOf(key)>=0){ C[key]=el.value; return; }
+    }
+    var cz=el.getAttribute&&el.getAttribute("data-cz");
+    if(cz){ C.cause[cz]=el.value; return; }
+    var nt=el.getAttribute&&el.getAttribute("data-note");
+    if(nt){ C.note[nt]=el.value; return; }
+    var aw=el.closest&&el.closest("[data-ai]");
+    if(aw){
+      var ai=+aw.getAttribute("data-ai"), a=C.acts[ai];
+      var f2=el.getAttribute("data-af2");
+      if(f2){ if(!a.f) a.f={}; a.f[f2]=el.value; return; }
+      var af=el.getAttribute("data-af");
+      if(af){ a[af]=el.value; return; }
+    }
+  });
+  document.addEventListener("change",function(e){
+    var el=e.target;
+    if(!cur) return;
+    if(el.id==="hq-fac"){ if(A.fac!==el.value) A.prod=""; A.fac=el.value; render(); return; }
+    if(el.id==="hq-prod"){
+      A.prod=(el.value==="__etc")?"":el.value; A._etc=(el.value==="__etc");
+      $("#hq-prodetc-row").classList.toggle("hide",!A._etc);
+      if(A._etc){ $("#hq-prodetc").value=""; $("#hq-prodetc").focus(); }
+      return;
+    }
+    if(el.id==="hq-date"){ A.date=el.value; return; }
+    if(el.id==="h-fac"){ H.fac=el.value; render(); return; }
+    if(el.id==="c-fac"){
+      if(C.fac!==el.value) C.prod="";   // 공장이 바뀌면 품목은 무효
+      C.fac=el.value; render(); return;
+    }
+    if(el.id==="c-prod"){
+      C.prod = (el.value==="__etc") ? "" : el.value;
+      C._etc = (el.value==="__etc");
+      $("#c-prodetc-row").classList.toggle("hide", !C._etc);
+      if(C._etc){ $("#c-prodetc").value=""; $("#c-prodetc").focus(); }
+      return;
+    }
+    if(el.id==="h-ym"){ H.ym=el.value; return; }
+    if(el.id==="c-date"){ C.date=el.value; return; }
+    var cw=el.closest&&el.closest("[data-ci]");
+    if(cw){ var cf=el.getAttribute("data-cf"); if(cf){ H.claims[+cw.getAttribute("data-ci")][cf]=el.value; } return; }
+    var aw=el.closest&&el.closest("[data-ai]");
+    if(aw){
+      var ai=+aw.getAttribute("data-ai"), a=C.acts[ai];
+      var f2=el.getAttribute("data-af2");
+      if(f2){ if(!a.f) a.f={}; a.f[f2]=el.value; render(); return; }
+      var af=el.getAttribute("data-af");
+      if(af){ a[af]=el.value; render(); }
+      return;
+    }
+  });
+
+  // 비밀번호 입력 후 엔터로 로그인
+  $("#lg-pw").addEventListener("keydown",function(e){ if(e.key==="Enter") tryLogin(); });
+
+  $("#lbxCl").addEventListener("click",function(){ $("#lbx").classList.remove("on"); });
+  $("#lbx").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("on"); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") $("#lbx").classList.remove("on"); });
+
+  /* ---------- 검증 ---------- */
+  function checkH(){
+    if(!H.fac) return "공장을 선택해 주세요.";
+    if(!H.writer.trim()) return "작성자를 입력해 주세요.";
+    var s=score();
+    if(s.left>0) return s.left+"개 항목이 선택되지 않았습니다.";
+    var bad=null;
+    QS.forEach(function(_,i){
+      if(bad||H.ans[i]!=="n") return;
+      var f=H.fix[i]||{};
+      if(!f.what||!f.what.trim()) bad=(i+1)+"번 항목의 개선 내용을 작성해 주세요.";
+      else if(!f.who||!f.who.trim()) bad=(i+1)+"번 항목의 담당자를 입력해 주세요.";
+      else if(!f.due) bad=(i+1)+"번 항목의 완료 예정일을 선택해 주세요.";
+      else if(!(H.photos["q"+i]||[]).length) bad=(i+1)+"번 항목의 사진을 첨부해 주세요.";
+    });
+    return bad;
+  }
+  function checkC(){
+    if(!C._locked){
+      if(!C.kind) return "이슈 유형을 선택해 주세요.";
+      if(!C.date) return "발생일을 입력해 주세요.";
+      if(!C.fac) return "관련 공장을 선택해 주세요.";
+      if(!C.prod.trim()) return "제품명을 입력해 주세요.";
+      if(!C.detail.trim()) return "상세 내용을 작성해 주세요.";
+      if(!(C.photos["issue"]||[]).length) return "관련 사진을 1장 이상 첨부해 주세요.";
+    }
+    if(!(C.writer||"").trim()) return "처리 담당자(작성자)를 입력해 주세요.";
+    var n=IMM.length+((EV[C.kind]||[]).length);
+    for(var i=0;i<n;i++){
+      var k="i"+i, v=C.imm[k];
+      if(!v) return "초기 조치 및 확인 사항을 모두 선택해 주세요.";
+      if(v==="n" && !((C.note[k]||"").trim())) return "미실시 항목은 사유를 작성해 주세요.";
+    }
+    if(!C.verdict) return "발생 추정 단계를 선택해 주세요.";
+    var cz=null;
+    F_CAUSE.forEach(function(f){
+      if(cz||!f.req) return;
+      if(!((C.cause[f.id]||"").trim())) cz="판단 근거 — “"+f.q+"”에 답해 주세요.";
+    });
+    if(cz) return cz;
+    if(!C.acts.length) return "재발 방지 대책을 1건 이상 등록해 주세요.";
+    for(var j=0;j<C.acts.length;j++){
+      var a=C.acts[j], bad=null;
+      F_ACT.forEach(function(f){
+        if(bad||!f.req) return;
+        if(!((a.f&&a.f[f.id]||"").trim())) bad="대책 "+(j+1)+" — “"+f.q+"”에 답해 주세요.";
+      });
+      if(bad) return bad;
+      if(!a.who||!a.who.trim()) return "대책 "+(j+1)+"의 담당자를 입력해 주세요.";
+      if(!a.due) return "대책 "+(j+1)+"의 완료 예정일을 선택해 주세요.";
+    }
+    return null;
+  }
+
+  /* ---------- 제출 ---------- */
+  function submit(){
+    var kind = (view==="prev") ? prevFrom : view;   // 미리보기에서 제출해도 원래 문서 종류를 따른다
+    var err=(kind==="hyg")?checkH():checkC();
+    if(err){ toast(err,1); return; }
+    var now=new Date().toISOString().slice(0,10), t,m,f;
+    if(kind==="hyg"){
+      var s=score();
+      H.id=H.id||("h"+Date.now()); H.savedAt=now; H.score=s.sc; H.grade=s.g;
+      var i=-1; HYG.forEach(function(r,x){ if(r.id===H.id) i=x; });
+      if(i>=0) HYG[i]=JSON.parse(JSON.stringify(H)); else HYG.push(JSON.parse(JSON.stringify(H)));
+      if(!saveAll(KH,HYG)){ toast("저장 공간이 부족합니다. 사진을 줄여주세요.",1); return; }
+      localStorage.removeItem("hk-draft-h");
+      t="월간 위생 리포트";
+      m=H.fac+" · "+H.ym+" · 작성 "+H.writer+" · "+s.sc+"점 "+s.g;
+      f="위생리포트_"+H.fac.replace(/[\\/:*?"<>|]/g,"")+"_"+H.ym.replace("-","")+".pdf";
+    }else{
+      C.id=C.id||("c"+Date.now()); C.savedAt=now;
+      var j=-1; CLM.forEach(function(r,x){ if(r.id===C.id) j=x; });
+      if(j>=0) CLM[j]=JSON.parse(JSON.stringify(C)); else CLM.push(JSON.parse(JSON.stringify(C)));
+      if(!saveAll(KC,CLM)){ toast("저장 공간이 부족합니다. 사진을 줄여주세요.",1); return; }
+      localStorage.removeItem("hk-draft-c");
+      t="이슈 처리결과 보고서";
+      m=C.fac+" · "+C.date+" · "+C.kind+" · 발생 단계: "+C.verdict+" · 작성 "+C.writer;
+      f="이슈보고서_"+C.fac.replace(/[\\/:*?"<>|]/g,"")+"_"+C.date.replace(/-/g,"")+".pdf";
+    }
+
+    // 본사(구글 시트)로 전송 — 실패해도 PDF는 그대로 나온다
+    if(SHEET_URL){
+      var btn=$("#go");
+      btn.disabled=true; btn.textContent="본사로 전송 중…";
+      sendToSheet(kind, kind==="hyg" ? hygPayload() : clmPayload())
+        .then(function(){ makePdf(t,m,f,true); })
+        .catch(function(){ makePdf(t,m,f,false); });
+      return;
+    }
+    makePdf(t,m,f,null);
+  }
+
+  /* 시트 컬럼에 그대로 들어갈 형태로 만든다 */
+  function hygPayload(){
+    var s=score();
+    return {
+      id:H.id, fac:H.fac, ym:H.ym, writer:H.writer,
+      score:s.sc, grade:s.g, cntY:s.y, cntN:s.n, cntNA:s.na,
+      ans:H.ans, fix:H.fix, claims:H.claims, memo:H.memo,
+      photos:H.photos
+    };
+  }
+  function clmPayload(){
+    return {
+      id:C.id, asgId:C.asgId||"",
+      fac:C.fac, date:C.date, kind:C.kind, prod:C.prod, lot:C.lot,
+      store:C.store, writer:C.writer, detail:C.detail,
+      imm:C.imm, note:C.note, verdict:C.verdict,
+      cause:C.cause, acts:C.acts,
+      photos:C.photos
+    };
+  }
+
+  /* 미리보기 화면(#pv)을 그대로 PDF로 찍는다 — 본 것과 받는 것이 같아야 한다
+     sent: true=본사 전송 성공 / false=전송 실패(재전송 대기) / null=전송 안 함 */
+  function makePdf(t,m,f,sent){
+    if(typeof html2pdf==="undefined"){ toast("PDF를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.",1); return; }
+    var btn=$("#go");
+    btn.disabled=true; btn.textContent="PDF 만드는 중…";
+    $("#lbx").classList.remove("on");
+    var pv=document.getElementById("pv");
+    pv.classList.add("pdf");                       // 그림자 제거 등 인쇄용 보정
+    setTimeout(function(){
+      html2pdf().set({
+        margin:[12,10,12,10], filename:f,
+        image:{type:"jpeg",quality:0.92},
+        html2canvas:{scale:2,useCORS:true,backgroundColor:"#FFFFFF",windowWidth:760},
+        jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
+        pagebreak:{mode:["css","legacy"],avoid:[".li",".sub2",".kv",".sc2"]}
+      }).from(pv).save()
+      .then(function(){
+        fin();
+        if(PV_RO){                                  // 조회 화면에서 재출력한 경우
+          toast("PDF를 저장했습니다.");
+          PV_RO=false;
+          setTimeout(function(){ view="hist"; window.scrollTo(0,0); render(); },1200);
+          return;
+        }
+        if(sent===false) toast("PDF는 저장했으나 본사 전송에 실패했습니다. 연결되면 자동으로 다시 보냅니다.",1);
+        else if(sent===true) toast("제출 완료 — 본사로 전송했고 PDF도 저장했습니다.");
+        else toast("제출 완료 — PDF를 저장했습니다.");
+        setTimeout(home, sent===false?3200:1800);
+      })
+      .catch(function(){ fin(); toast("PDF 생성에 실패했습니다. 다시 시도해 주세요.",1); });
+      function fin(){ pv.classList.remove("pdf"); btn.disabled=false; btn.textContent="제출하고 PDF 받기"; }
+    },150);
+  }
+  function home(){
+    view=(ME&&ME.hq)?"hqmenu":"menu"; cur=null; H=null; C=null;
+    window.scrollTo(0,0); render();
+    if(ME&&!ME.hq) loadPending().then(function(){ if(view==="menu") render(); });
+  }
+
+  var tt;
+  function toast(m,err){
+    var n=$("#toast");
+    n.textContent=m; n.className="toast on"+(err?" err":"");
+    clearTimeout(tt); tt=setTimeout(function(){ n.className="toast"+(err?" err":""); },4200);
+  }
+
+  render();
+  flushQueue();   // 지난번에 못 보낸 제출분이 있으면 조용히 재전송
+  if(ME && !ME.hq) loadPending().then(function(){ if(view==="menu") render(); });
+  if(ME && ME.hq)  loadHqPending().then(function(){ if(view==="hqmenu") renderHqMenu(); });
+})();
+</script>
+</body>
+</html>
